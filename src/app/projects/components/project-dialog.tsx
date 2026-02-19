@@ -154,7 +154,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[625px]">
+      <DialogContent className="sm:max-w-[625px] dark bg-black/20 backdrop-blur-lg border-white/10">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Project' : 'Add New Project'}</DialogTitle>
           <DialogDescription>
@@ -170,7 +170,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
                 <FormItem>
                   <FormLabel>Project Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="My Awesome Project" {...field} />
+                    <Input placeholder="My Awesome Project" {...field} className="bg-transparent"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -183,7 +183,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="A brief description of your project." {...field} rows={5}/>
+                    <Textarea placeholder="A brief description of your project." {...field} rows={5} className="bg-transparent"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,28 +197,28 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
                   AI Project Assistant
                 </Button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-muted/30 p-4">
+              <CollapsibleContent className="mt-4 space-y-4 rounded-md border border-white/10 bg-black/20 p-4">
                  <Form {...aiForm}>
                     <div className="space-y-4">
                     <FormField
                       control={aiForm.control}
                       name="role"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Your Role</FormLabel><FormControl><Input placeholder="e.g., Lead Developer" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Your Role</FormLabel><FormControl><Input placeholder="e.g., Lead Developer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>
                       )}
                     />
                     <FormField
                       control={aiForm.control}
                       name="techStack"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Tech Stack</FormLabel><FormControl><Input placeholder="e.g., React, Node.js, PostgreSQL" {...field} /></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Tech Stack</FormLabel><FormControl><Input placeholder="e.g., React, Node.js, PostgreSQL" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>
                       )}
                     />
                     <FormField
                       control={aiForm.control}
                       name="evidenceTextOrUrlSummary"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Evidence Summary</FormLabel><FormControl><Textarea placeholder="Summarize your project, or paste content from a URL or document." {...field} rows={4}/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Evidence Summary</FormLabel><FormControl><Textarea placeholder="Summarize your project, or paste content from a URL or document." {...field} rows={4} className="bg-transparent"/></FormControl><FormMessage /></FormItem>
                       )}
                     />
                     <Button type="button" onClick={aiForm.handleSubmit(handleGenerate)} disabled={isGenerating}>
@@ -244,6 +244,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
                                   placeholder={field.type === 'url' ? "https://github.com/user/repo" : "File name"} 
                                   {...f} 
                                   type={field.type === 'file' ? 'file' : 'text'}
+                                  className="bg-transparent"
                                   onChange={(e) => {
                                       if (field.type === 'file') {
                                         form.setValue(`evidence.${index}.name`, (e.target as HTMLInputElement).files?.[0].name);

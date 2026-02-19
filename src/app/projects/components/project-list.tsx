@@ -51,7 +51,7 @@ export function ProjectList({ projects, onEdit }: ProjectListProps) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project) => (
-        <Card key={project.id}>
+        <Card key={project.id} className="bg-black/20 backdrop-blur-lg border-white/10 text-primary-foreground">
           <CardHeader>
             <div className="relative mb-4 h-40 w-full overflow-hidden rounded-lg">
               <Image
