@@ -50,18 +50,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
-                <Link href={href} passHref>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith(href)}
-                    asChild
-                    tooltip={{ children: label, side: 'right' }}
-                  >
-                    <a>
-                      <Icon />
-                      <span>{label}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </Link>
+                <SidebarMenuButton
+                  isActive={pathname.startsWith(href)}
+                  asChild
+                  tooltip={{ children: label, side: 'right' }}
+                >
+                  <Link href={href}>
+                    <Icon />
+                    <span>{label}</span>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
