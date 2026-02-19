@@ -3,6 +3,7 @@
 import { Home, LayoutGrid, Send, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { Slot } from '@radix-ui/react-slot';
 
 import {
   SidebarProvider,
@@ -48,10 +49,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   asChild
                   tooltip={{ children: label, side: 'right' }}
                 >
-                  <Link href={href}>
-                    <Icon />
-                    <span>{label}</span>
-                  </Link>
+                  <Slot>
+                    <Link href={href} className="flex items-center gap-2">
+                      <Icon />
+                      <span>{label}</span>
+                    </Link>
+                  </Slot>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -73,9 +76,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 md:h-16 md:px-6">
           <SidebarTrigger className="flex md:hidden" />
-          <div className="flex-1">
-            <h1 className="text-lg font-semibold">ResumeKeeper</h1>
-          </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
