@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -41,6 +42,10 @@ export function EducationForm() {
     defaultValues: { education: resume.education },
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    form.reset({ education: resume.education });
+  }, [resume.education, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Wand2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -56,6 +56,10 @@ export function ExperienceForm() {
     defaultValues: { experience: resume.experience },
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    form.reset({ experience: resume.experience });
+  }, [resume.experience, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -154,7 +158,7 @@ export function ExperienceForm() {
                 </div>
                 <div className="col-span-1 md:col-span-2 space-y-2">
                    <FormLabel>Responsibilities (must provide 3)</FormLabel>
-                   {(field.responsibilities).map((_, respIndex) => (
+                   {(field.responsibilities || []).map((_, respIndex) => (
                      <FormField key={respIndex} control={form.control} name={`experience.${index}.responsibilities.${respIndex}`} render={({ field }) => (<FormItem><FormControl><Textarea placeholder={`Responsibility #${respIndex + 1}`} {...field} rows={2}/></FormControl><FormMessage /></FormItem>)} />
                    ))}
                    <FormMessage>{form.formState.errors.experience?.[index]?.responsibilities?.message}</FormMessage>

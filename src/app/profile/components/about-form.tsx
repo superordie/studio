@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Wand2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,10 @@ export function AboutForm() {
     defaultValues: resume.about,
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    form.reset(resume.about);
+  }, [resume.about, form]);
 
   const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
     resolver: zodResolver(aiHelperSchema),

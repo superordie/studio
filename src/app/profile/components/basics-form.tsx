@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +38,10 @@ export function BasicsForm() {
     defaultValues: resume.basics,
     mode: 'onChange',
   });
+
+  useEffect(() => {
+    form.reset(resume.basics);
+  }, [resume.basics, form]);
 
   function onSubmit(data: Basics) {
     updateResume({ basics: data });
