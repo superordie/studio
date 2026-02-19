@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Upload, Wand2 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
+import * as mammoth from 'mammoth';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,6 +68,23 @@ export function AutofillForm() {
     });
   };
 
+  const extractTextFromDocx = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            if (!event.target?.result) return reject('Failed to read file');
+            try {
+                const result = await mammoth.extractRawText({ arrayBuffer: event.target.result as ArrayBuffer });
+                resolve(result.value);
+            } catch (error) {
+                reject('Failed to parse .docx file');
+            }
+        };
+        reader.onerror = () => reject('Failed to read file.');
+        reader.readAsArrayBuffer(file);
+    });
+  };
+
   const handleAutofill = async () => {
     if (!file) {
       toast({ title: 'No file selected', description: 'Please select a resume file to autofill.', variant: 'destructive' });
@@ -82,8 +100,10 @@ export function AutofillForm() {
         resumeText = await extractTextFromPdf(file);
       } else if (file.type === 'text/plain') {
         resumeText = await extractTextFromTxt(file);
+      } else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx')) {
+        resumeText = await extractTextFromDocx(file);
       } else {
-        throw new Error('Unsupported file type. Please upload a PDF or TXT file.');
+        throw new Error('Unsupported file type. Please upload a PDF, TXT, or DOCX file.');
       }
 
       if (!resumeText.trim()) {
@@ -149,7 +169,7 @@ export function AutofillForm() {
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Autofill</CardTitle>
             <CardDescription>
-                Upload your resume (PDF or TXT) and let our AI assistant automatically fill out your profile information. Please review all fields for accuracy after autofilling.
+                Upload your resume (PDF, TXT, or DOCX) and let our AI assistant automatically fill out your profile information. Please review all fields for accuracy after autofilling.
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -157,7 +177,7 @@ export function AutofillForm() {
                  <Input
                     id="resume-upload"
                     type="file"
-                    accept=".pdf,.txt"
+                    accept=".pdf,.txt,.docx"
                     onChange={handleFileChange}
                     className="flex-grow"
                     disabled={isProcessing}
