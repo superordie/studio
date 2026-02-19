@@ -176,6 +176,12 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const [isClient, setIsClient] = React.useState(false)
+
+    React.useEffect(() => {
+      setIsClient(true)
+    }, [])
+
 
     if (collapsible === "none") {
       return (
@@ -196,6 +202,18 @@ const Sidebar = React.forwardRef<
             data-ai-hint="AI robot coding"
           ></div>
           <div className="relative z-10 flex h-full flex-col">{children}</div>
+        </div>
+      )
+    }
+
+    if (!isClient) {
+      return (
+        <div className="group peer hidden md:block text-sidebar-foreground" data-state="expanded">
+            <div
+                className={cn(
+                    "duration-200 relative h-svh w-[--sidebar-width] bg-transparent transition-[width] ease-linear"
+                )}
+            />
         </div>
       )
     }
