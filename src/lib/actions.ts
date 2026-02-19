@@ -3,6 +3,7 @@
 import { generateAbout } from '@/ai/flows/generate-about-section-content';
 import { rewriteResponsibilities } from '@/ai/flows/rewrite-responsibilities-flow';
 import { buildProjectFromEvidence } from '@/ai/flows/build-project-from-evidence-flow';
+import { autofillFromResume } from '@/ai/flows/autofill-from-resume-flow';
 import type {
   GenerateAboutInput,
   GenerateAboutOutput,
@@ -10,6 +11,8 @@ import type {
   RewriteResponsibilitiesOutput,
   BuildProjectFromEvidenceInput,
   BuildProjectFromEvidenceOutput,
+  AutofillFromResumeInput,
+  AutofillFromResumeOutput,
 } from '@/ai/schemas';
 
 
@@ -48,6 +51,19 @@ export async function buildProjectAction(
   } catch (error) {
     console.error(error);
     const errorMessage = error instanceof Error ? error.message : 'Failed to generate project summary.';
+    return { success: false, error: errorMessage };
+  }
+}
+
+export async function autofillFromResumeAction(
+  input: AutofillFromResumeInput
+): Promise<{ success: boolean; data?: AutofillFromResumeOutput; error?: string }> {
+  try {
+    const output = await autofillFromResume(input);
+    return { success: true, data: output };
+  } catch (error) {
+    console.error(error);
+    const errorMessage = error instanceof Error ? error.message : 'Failed to autofill from resume.';
     return { success: false, error: errorMessage };
   }
 }
