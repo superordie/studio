@@ -15,7 +15,7 @@ import { AutofillForm } from './components/autofill-form';
 export default function ProfilePage() {
   return (
     <div 
-      className="relative -m-4 md:-m-6 p-4 md:p-6 bg-cover bg-center flex-1 dark"
+      className="relative -m-4 md:-m-6 p-4 md:p-6 bg-cover bg-center h-full dark"
       style={{
         backgroundImage: "url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=1920&auto=format&fit=crop')"
       }}
