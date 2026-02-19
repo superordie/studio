@@ -74,10 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 md:h-16 md:px-6">
           <SidebarTrigger className="flex md:hidden" />
           <div className="flex-1">
-            <h1 className="text-lg font-semibold">
-              {menuItems.find((item) => pathname.startsWith(item.href))
-                    ?.label || 'ResumeKeeper'}
-            </h1>
+            <h1 className="text-lg font-semibold">ResumeKeeper</h1>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
