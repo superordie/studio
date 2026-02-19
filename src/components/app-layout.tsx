@@ -56,7 +56,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {menuItems.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
-                  isActive={isClient && pathname.startsWith(href)}
+                  isActive={isClient ? pathname.startsWith(href) : false}
                   asChild
                   tooltip={{ children: label, side: 'right' }}
                 >
