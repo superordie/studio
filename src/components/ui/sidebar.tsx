@@ -181,21 +181,13 @@ const Sidebar = React.forwardRef<
       return (
         <div
           className={cn(
-            "relative flex h-full w-[--sidebar-width] flex-col bg-cover bg-center text-sidebar-foreground",
+            "flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground",
             className
           )}
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1678483749292-9a4a15a31a9c?q=80&w=1920&auto=format&fit=crop')",
-          }}
           ref={ref}
           {...props}
         >
-          <div
-            className="absolute inset-0 z-0 bg-black/70"
-            data-ai-hint="AI robot coding"
-          ></div>
-          <div className="relative z-10 flex h-full flex-col">{children}</div>
+          {children}
         </div>
       )
     }
@@ -206,23 +198,15 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="relative w-[--sidebar-width] overflow-hidden border-0 bg-cover bg-center p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-[--sidebar-width] border-0 bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-                backgroundImage:
-                  "url('https://images.unsplash.com/photo-1678483749292-9a4a15a31a9c?q=80&w=1920&auto=format&fit=crop')",
               } as React.CSSProperties
             }
             side={side}
           >
-            <div
-              className="absolute inset-0 z-0 bg-black/70"
-              data-ai-hint="AI robot coding"
-            ></div>
-            <div className="relative z-10 flex h-full w-full flex-col">
-              {children}
-            </div>
+            {children}
           </SheetContent>
         </Sheet>
       )
@@ -264,19 +248,9 @@ const Sidebar = React.forwardRef<
         >
           <div
             data-sidebar="sidebar"
-            className="relative flex h-full w-full flex-col bg-cover bg-center group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1678483749292-9a4a15a31a9c?q=80&w=1920&auto=format&fit=crop')",
-            }}
+            className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
           >
-            <div
-              className="absolute inset-0 z-0 bg-black/70"
-              data-ai-hint="AI robot coding"
-            ></div>
-            <div className="relative z-10 flex h-full flex-col">
-              {children}
-            </div>
+            {children}
           </div>
         </div>
       </div>
