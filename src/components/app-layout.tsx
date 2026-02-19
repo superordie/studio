@@ -1,12 +1,10 @@
 'use client';
 
 import {
-  FileText,
   Home,
   LayoutGrid,
   Send,
   Settings,
-  PanelLeft,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
