@@ -27,7 +27,7 @@ export default function ProjectsPage() {
     <div 
       className="relative -m-4 md:-m-6 p-4 md:p-6 bg-cover bg-center min-h-full dark"
       style={{
-        backgroundImage: "url('https://images.unsplash.com/photo-1678483749292-9a4a15a31a9c?q=80&w=1920&auto=format&fit=crop')"
+        backgroundImage: "url('https://images.unsplash.com/photo-1677756119517-756a188d2d94?q=80&w=1920&auto=format&fit=crop')"
       }}
       data-ai-hint="AI robot coding"
     >
