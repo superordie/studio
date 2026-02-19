@@ -8,7 +8,7 @@ export type Basics = {
 };
 
 export type About = {
-  aboutParagraph: string;
+  longAbout: string;
   shortBio: string;
 };
 

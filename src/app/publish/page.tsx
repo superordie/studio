@@ -40,7 +40,7 @@ export default function PublishPage() {
       <main className="space-y-12">
         <section>
           <h2 className="text-2xl font-semibold mb-4 text-primary">About Me</h2>
-          <p className="text-foreground/80 leading-relaxed">{about.aboutParagraph}</p>
+          <p className="text-foreground/80 leading-relaxed">{about.longAbout}</p>
         </section>
 
         <section>
@@ -87,7 +87,7 @@ export default function PublishPage() {
                   <CardTitle>{project.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground text-sm mb-4">{project.description}</p>
+                  <p className="text-muted-foreground text-sm mb-4 whitespace-pre-line">{project.description}</p>
                   <div className="space-y-2">
                     {project.evidence.map((e, i) => (
                         <div key={i}>

@@ -11,7 +11,7 @@ export const initialResumeData: Resume = {
   },
   about: {
     shortBio: 'Innovative Full-Stack Developer with a passion for creating seamless user experiences and robust back-end solutions.',
-    aboutParagraph:
+    longAbout:
       "As a results-driven Full-Stack Developer with over 5 years of experience, I specialize in building and scaling web applications using modern technologies like React, Node.js, and Next.js. My journey in software development has been fueled by a commitment to quality and a desire to solve complex problems. I thrive in collaborative environments, contributing to both front-end and back-end development to deliver high-quality products from concept to deployment. I am constantly learning and adapting to new challenges, with a strong focus on writing clean, efficient, and maintainable code. My goal is to leverage my skills to create meaningful digital experiences that make a difference.",
   },
   experience: [

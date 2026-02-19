@@ -3,7 +3,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
-import { Link, Paperclip, PlusCircle, Trash2 } from 'lucide-react';
+import { Link, Paperclip, PlusCircle, Trash2, Wand2 } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,9 +25,15 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { useResume } from '@/context/resume-context';
 import { useToast } from '@/hooks/use-toast';
 import type { Project } from '@/lib/types';
+import { buildProjectAction } from '@/lib/actions';
 
 const evidenceSchema = z.object({
     type: z.enum(['url', 'file']),
@@ -42,6 +49,12 @@ const projectSchema = z.object({
   coverImage: z.string().optional(),
 });
 
+const aiHelperSchema = z.object({
+    role: z.string().min(2, 'Role is required.'),
+    techStack: z.string().min(2, 'Tech stack is required.'),
+    evidenceTextOrUrlSummary: z.string().min(10, 'Evidence summary is required.'),
+});
+
 interface ProjectDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
@@ -52,6 +65,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
   const { resume, updateResume } = useResume();
   const { toast } = useToast();
   const isEditing = !!project;
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const form = useForm<Project>({
     resolver: zodResolver(projectSchema),
@@ -65,10 +79,54 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
     mode: 'onChange',
   });
   
+  const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
+    resolver: zodResolver(aiHelperSchema),
+    defaultValues: { role: '', techStack: '', evidenceTextOrUrlSummary: '' },
+  });
+
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: 'evidence',
   });
+
+  async function handleGenerate(aiData: z.infer<typeof aiHelperSchema>) {
+    setIsGenerating(true);
+    const projectName = form.getValues('title');
+    if (!projectName) {
+      toast({
+        title: 'Project Title Required',
+        description: 'Please enter a project title before generating content.',
+        variant: 'destructive',
+      });
+      setIsGenerating(false);
+      return;
+    }
+
+    const result = await buildProjectAction({
+      projectName,
+      role: aiData.role,
+      techStack: aiData.techStack.split(',').map(t => t.trim()),
+      evidenceTextOrUrlSummary: aiData.evidenceTextOrUrlSummary,
+    });
+
+    setIsGenerating(false);
+
+    if (result.success && result.data) {
+      const { summary, bullets } = result.data;
+      const newDescription = `${summary}\n\nKey aspects:\n- ${bullets.join('\n- ')}`;
+      form.setValue('description', newDescription, { shouldValidate: true });
+      toast({
+        title: 'Project Description Generated!',
+        description: 'The AI has created a summary and highlights for your project.',
+      });
+    } else {
+      toast({
+        title: 'Error',
+        description: result.error,
+        variant: 'destructive',
+      });
+    }
+  }
 
   function onSubmit(data: Project) {
     if (isEditing) {
@@ -83,11 +141,13 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
     }
     setIsOpen(false);
     form.reset();
+    aiForm.reset();
   }
   
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       form.reset(project || { id: crypto.randomUUID(), title: '', description: '', evidence: [] });
+      aiForm.reset();
     }
     setIsOpen(open);
   }
@@ -98,7 +158,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Project' : 'Add New Project'}</DialogTitle>
           <DialogDescription>
-            Fill in the details of your project. Provide at least one link or file as evidence.
+            Fill in the details of your project. You can also use the AI assistant to generate a description.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -123,12 +183,51 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="A brief description of your project." {...field} />
+                    <Textarea placeholder="A brief description of your project." {...field} rows={5}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            <Collapsible>
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="outline" size="sm" className="text-sm">
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  AI Project Assistant
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-muted/30 p-4">
+                 <Form {...aiForm}>
+                    <div className="space-y-4">
+                    <FormField
+                      control={aiForm.control}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem><FormLabel>Your Role</FormLabel><FormControl><Input placeholder="e.g., Lead Developer" {...field} /></FormControl><FormMessage /></FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={aiForm.control}
+                      name="techStack"
+                      render={({ field }) => (
+                        <FormItem><FormLabel>Tech Stack</FormLabel><FormControl><Input placeholder="e.g., React, Node.js, PostgreSQL" {...field} /></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={aiForm.control}
+                      name="evidenceTextOrUrlSummary"
+                      render={({ field }) => (
+                        <FormItem><FormLabel>Evidence Summary</FormLabel><FormControl><Textarea placeholder="Summarize your project, or paste content from a URL or document." {...field} rows={4}/></FormControl><FormMessage /></FormItem>
+                      )}
+                    />
+                    <Button type="button" onClick={aiForm.handleSubmit(handleGenerate)} disabled={isGenerating}>
+                      {isGenerating ? 'Generating...' : 'Generate Description'}
+                    </Button>
+                    </div>
+                 </Form>
+              </CollapsibleContent>
+            </Collapsible>
             
             <div>
               <FormLabel>Evidence</FormLabel>
@@ -173,7 +272,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
+              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Cancel</Button>
               <Button type="submit">Save Project</Button>
             </DialogFooter>
           </form>

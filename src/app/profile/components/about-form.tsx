@@ -23,16 +23,20 @@ import { useResume } from '@/context/resume-context';
 import { useToast } from '@/hooks/use-toast';
 import type { About } from '@/lib/types';
 import { generateAboutAction } from '@/lib/actions';
+import { GenerateAboutInputSchema } from '@/ai/schemas';
 
 const aboutSchema = z.object({
   shortBio: z.string().max(280, 'Short bio is too long.').min(10, 'Short bio is too short.'),
-  aboutParagraph: z.string().max(1000, 'About paragraph is too long.').min(50, 'About paragraph is too short.'),
+  longAbout: z.string().max(1000, 'About paragraph is too long.').min(50, 'About paragraph is too short.'),
 });
 
-const aiHelperSchema = z.object({
-  skills: z.string().min(5, "Please list some skills."),
-  tone: z.string({ required_error: "Please select a tone."}),
-})
+const aiHelperSchema = GenerateAboutInputSchema.pick({tone: true}).extend({
+  targetRoles: z.string().min(1, 'Please provide at least one target role.'),
+  strengths: z.string().min(1, 'Please provide at least one strength.'),
+  industries: z.string().min(1, 'Please provide at least one industry.'),
+  achievements: z.string().min(1, 'Please provide at least one achievement.'),
+});
+
 
 export function AboutForm() {
   const { resume, updateResume } = useResume();
@@ -45,28 +49,29 @@ export function AboutForm() {
     mode: 'onChange',
   });
 
-  const aiForm = useForm<{skills: string, tone: string}>({
+  const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
     resolver: zodResolver(aiHelperSchema),
-    defaultValues: { skills: '', tone: 'professional' },
+    defaultValues: { targetRoles: '', strengths: '', industries: '', achievements: '', tone: 'professional' },
   })
 
-  async function handleGenerate(data: {skills: string, tone: string}) {
+  async function handleGenerate(data: z.infer<typeof aiHelperSchema>) {
     setIsGenerating(true);
-    const experienceSummary = resume.experience
-      .map(exp => `${exp.role} at ${exp.company}`)
-      .join(', ');
+    
+    const input = {
+        targetRoles: data.targetRoles.split(',').map(s => s.trim()),
+        strengths: data.strengths.split(',').map(s => s.trim()),
+        industries: data.industries.split(',').map(s => s.trim()),
+        achievements: data.achievements.split(',').map(s => s.trim()),
+        tone: data.tone,
+    };
 
-    const result = await generateAboutAction({
-      skills: data.skills.split(',').map(s => s.trim()),
-      experience: experienceSummary,
-      tone: data.tone,
-    });
+    const result = await generateAboutAction(input);
 
     setIsGenerating(false);
 
     if (result.success && result.data) {
       form.setValue('shortBio', result.data.shortBio, { shouldValidate: true });
-      form.setValue('aboutParagraph', result.data.aboutParagraph, { shouldValidate: true });
+      form.setValue('longAbout', result.data.longAbout, { shouldValidate: true });
       toast({
         title: 'Content Generated!',
         description: 'The AI has generated your about section. You can now edit and save it.',
@@ -114,7 +119,7 @@ export function AboutForm() {
                 />
                 <FormField
                   control={form.control}
-                  name="aboutParagraph"
+                  name="longAbout"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>About Paragraph</FormLabel>
@@ -148,18 +153,60 @@ export function AboutForm() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Generate your "About" section with AI. Provide some keywords and a desired tone.
+                  Generate your "About" section with AI. Provide some details and a desired tone.
                 </p>
                 <FormField
                   control={aiForm.control}
-                  name="skills"
+                  name="targetRoles"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Key Skills</FormLabel>
+                      <FormLabel>Target Roles</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., React, Node.js, Project Management" {...field} />
+                        <Textarea placeholder="e.g., Product Manager, Front-end Developer" {...field} />
                       </FormControl>
-                      <FormDescription>Separate skills with commas.</FormDescription>
+                      <FormDescription>Separate with commas.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={aiForm.control}
+                  name="strengths"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Strengths</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., Leadership, Problem-solving" {...field} />
+                      </FormControl>
+                      <FormDescription>Separate with commas.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={aiForm.control}
+                  name="industries"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Industries</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., SaaS, Fintech, Healthcare" {...field} />
+                      </FormControl>
+                      <FormDescription>Separate with commas.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={aiForm.control}
+                  name="achievements"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Achievements</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="e.g., Increased sales by 20%, Launched a new feature" {...field} />
+                      </FormControl>
+                      <FormDescription>Separate with commas.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
