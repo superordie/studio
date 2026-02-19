@@ -165,7 +165,7 @@ export function AutofillForm() {
   };
 
   return (
-    <Card>
+    <Card className="bg-black/20 backdrop-blur-lg border-white/10">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Autofill</CardTitle>
             <CardDescription>
@@ -179,7 +179,7 @@ export function AutofillForm() {
                     type="file"
                     accept=".pdf,.txt,.docx"
                     onChange={handleFileChange}
-                    className="flex-grow"
+                    className="flex-grow bg-transparent"
                     disabled={isProcessing}
                 />
                 <div className="w-40">

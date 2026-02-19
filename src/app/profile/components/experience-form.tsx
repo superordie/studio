@@ -129,7 +129,7 @@ export function ExperienceForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card>
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Work Experience</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={addExperience}>
@@ -139,7 +139,7 @@ export function ExperienceForm() {
           </CardHeader>
           <CardContent className="space-y-8">
             {fields.map((field, index) => (
-              <div key={field.id} className="rounded-lg border p-4 space-y-4 relative">
+              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-black/20">
                 <Button
                   type="button"
                   variant="ghost"
@@ -151,15 +151,15 @@ export function ExperienceForm() {
                 </Button>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Form fields for experience */}
-                  <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date (or leave blank)</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date (or leave blank)</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                 </div>
                 <div className="col-span-1 md:col-span-2 space-y-2">
                    <FormLabel>Responsibilities (must provide 3)</FormLabel>
                    {(field.responsibilities || []).map((_, respIndex) => (
-                     <FormField key={respIndex} control={form.control} name={`experience.${index}.responsibilities.${respIndex}`} render={({ field }) => (<FormItem><FormControl><Textarea placeholder={`Responsibility #${respIndex + 1}`} {...field} rows={2}/></FormControl><FormMessage /></FormItem>)} />
+                     <FormField key={respIndex} control={form.control} name={`experience.${index}.responsibilities.${respIndex}`} render={({ field }) => (<FormItem><FormControl><Textarea placeholder={`Responsibility #${respIndex + 1}`} {...field} rows={2} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                    ))}
                    <FormMessage>{form.formState.errors.experience?.[index]?.responsibilities?.message}</FormMessage>
                 </div>
@@ -172,18 +172,22 @@ export function ExperienceForm() {
                       AI Rewrite Assistant
                     </Button>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-muted/30 p-4">
+                  <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-black/20 p-4">
                     <p className="text-sm text-muted-foreground">
                       Add some rough notes or existing bullet points below, provide a target role you're applying for, and the AI will rewrite them into 3 professional responsibilities.
                     </p>
                     <Textarea
-                      placeholder="- Managed a team of developers...&#10;- Worked on the front-end...&#10;- Increased performance by 10%"
+                      placeholder="- Managed a team of developers...
+- Worked on the front-end...
+- Increased performance by 10%"
                       rows={4}
+                      className="bg-transparent"
                       value={aiState[field.id]?.rawBullets || ''}
                       onChange={(e) => setAiState(prev => ({...prev, [field.id]: {...(prev[field.id] || { isGenerating: false }), rawBullets: e.target.value}}))}
                     />
                      <Input
                       placeholder="Target Role (e.g., Senior Frontend Engineer)"
+                      className="bg-transparent"
                       value={aiState[field.id]?.targetRole || ''}
                       onChange={(e) => setAiState(prev => ({...prev, [field.id]: {...(prev[field.id] || { isGenerating: false }), targetRole: e.target.value}}))}
                     />

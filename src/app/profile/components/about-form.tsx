@@ -102,7 +102,7 @@ export function AboutForm() {
       <div className="lg:col-span-2">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSave)}>
-            <Card>
+            <Card className="bg-black/20 backdrop-blur-lg border-white/10">
               <CardHeader>
                 <CardTitle>About Section</CardTitle>
               </CardHeader>
@@ -114,7 +114,7 @@ export function AboutForm() {
                     <FormItem>
                       <FormLabel>Short Bio</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="A 1-2 sentence bio for your resume." {...field} />
+                        <Textarea placeholder="A 1-2 sentence bio for your resume." {...field} className="bg-transparent"/>
                       </FormControl>
                       <FormDescription>A concise, impactful statement for a quick introduction.</FormDescription>
                       <FormMessage />
@@ -132,6 +132,7 @@ export function AboutForm() {
                           placeholder="An 80-120 word paragraph summarizing your professional profile."
                           {...field}
                           rows={6}
+                          className="bg-transparent"
                         />
                       </FormControl>
                       <FormDescription>A compelling summary of your professional profile, highlighting your strengths and aspirations.</FormDescription>
@@ -151,7 +152,7 @@ export function AboutForm() {
       <div>
         <Form {...aiForm}>
           <form onSubmit={aiForm.handleSubmit(handleGenerate)}>
-            <Card>
+            <Card className="bg-black/20 backdrop-blur-lg border-white/10">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Assistant</CardTitle>
               </CardHeader>
@@ -166,7 +167,7 @@ export function AboutForm() {
                     <FormItem>
                       <FormLabel>Target Roles</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., Product Manager, Front-end Developer" {...field} />
+                        <Textarea placeholder="e.g., Product Manager, Front-end Developer" {...field} className="bg-transparent"/>
                       </FormControl>
                       <FormDescription>Separate with commas.</FormDescription>
                       <FormMessage />
@@ -180,7 +181,7 @@ export function AboutForm() {
                     <FormItem>
                       <FormLabel>Strengths</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., Leadership, Problem-solving" {...field} />
+                        <Textarea placeholder="e.g., Leadership, Problem-solving" {...field} className="bg-transparent"/>
                       </FormControl>
                       <FormDescription>Separate with commas.</FormDescription>
                       <FormMessage />
@@ -194,7 +195,7 @@ export function AboutForm() {
                     <FormItem>
                       <FormLabel>Industries</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., SaaS, Fintech, Healthcare" {...field} />
+                        <Textarea placeholder="e.g., SaaS, Fintech, Healthcare" {...field} className="bg-transparent"/>
                       </FormControl>
                       <FormDescription>Separate with commas.</FormDescription>
                       <FormMessage />
@@ -208,7 +209,7 @@ export function AboutForm() {
                     <FormItem>
                       <FormLabel>Achievements</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="e.g., Increased sales by 20%, Launched a new feature" {...field} />
+                        <Textarea placeholder="e.g., Increased sales by 20%, Launched a new feature" {...field} className="bg-transparent"/>
                       </FormControl>
                       <FormDescription>Separate with commas.</FormDescription>
                       <FormMessage />
@@ -223,7 +224,7 @@ export function AboutForm() {
                       <FormLabel>Tone</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="bg-transparent">
                             <SelectValue placeholder="Select a tone" />
                           </SelectTrigger>
                         </FormControl>

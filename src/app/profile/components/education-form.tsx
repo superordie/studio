@@ -73,7 +73,7 @@ export function EducationForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card>
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Education</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={addEducation}>
@@ -83,7 +83,7 @@ export function EducationForm() {
           </CardHeader>
           <CardContent className="space-y-8">
             {fields.map((field, index) => (
-              <div key={field.id} className="rounded-lg border p-4 space-y-4 relative">
+              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-black/20">
                 <Button
                   type="button"
                   variant="ghost"
@@ -101,7 +101,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Institution</FormLabel>
                         <FormControl>
-                          <Input placeholder="University of Technology" {...field} />
+                          <Input placeholder="University of Technology" {...field} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -114,7 +114,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Degree</FormLabel>
                         <FormControl>
-                          <Input placeholder="B.S. in Computer Science" {...field} />
+                          <Input placeholder="B.S. in Computer Science" {...field} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -127,7 +127,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" {...field} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -140,7 +140,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" {...field} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
