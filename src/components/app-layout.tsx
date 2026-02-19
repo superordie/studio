@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 
 import {
   SidebarProvider,
@@ -34,6 +35,12 @@ const menuItems = [
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   return (
     <SidebarProvider>
@@ -51,7 +58,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {menuItems.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton
-                  isActive={pathname.startsWith(href)}
+                  isActive={isClient && pathname.startsWith(href)}
                   asChild
                   tooltip={{ children: label, side: 'right' }}
                 >
@@ -82,8 +89,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarTrigger className="flex md:hidden" />
           <div className="flex-1">
             <h1 className="text-lg font-semibold">
-              {menuItems.find((item) => pathname.startsWith(item.href))
-                ?.label || 'ResumeKeeper'}
+              {(isClient &&
+                menuItems.find((item) => pathname.startsWith(item.href))
+                  ?.label) ||
+                'ResumeKeeper'}
             </h1>
           </div>
         </header>
