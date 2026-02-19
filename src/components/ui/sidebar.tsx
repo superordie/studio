@@ -178,11 +178,11 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-    const [isMounted, setIsMounted] = React.useState(false)
+    const [isMounted, setIsMounted] = React.useState(false);
 
     React.useEffect(() => {
-      setIsMounted(true)
-    }, [])
+        setIsMounted(true);
+    }, []);
 
     if (collapsible === "none") {
       return (
@@ -262,9 +262,9 @@ const Sidebar = React.forwardRef<
     );
 
     if (!isMounted) {
-      return desktopView;
+        return null;
     }
-
+    
     if (isMobile) {
       return mobileView;
     }
