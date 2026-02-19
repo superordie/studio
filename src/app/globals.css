@@ -102,10 +102,6 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground;
-    background-image: url('https://i.postimg.cc/ncGmzxZc/Gemini-Generated-Image-crznsvcrznsvcrzn.png');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    @apply bg-background text-foreground;
   }
 }
