@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 220 13% 91%;
     --foreground: 222.2 84% 4.9%;
 
     --card: 0 0% 100%;
@@ -102,6 +102,10 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-image: url('https://i.postimg.cc/ncGmzxZc/Gemini-Generated-Image-crznsvcrznsvcrzn.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
   }
 }
