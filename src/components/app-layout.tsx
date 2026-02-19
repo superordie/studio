@@ -4,7 +4,6 @@ import { Home, LayoutGrid, Send, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 
 import {
   SidebarProvider,
@@ -65,16 +64,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <div className="p-2 group-data-[state=collapsed]:hidden">
-            <Image
-              src="https://picsum.photos/seed/aibots/400/200"
-              alt="AI bots typing code at desks"
-              width={400}
-              height={200}
-              className="rounded-lg"
-              data-ai-hint="AI bots coding"
-            />
-          </div>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
