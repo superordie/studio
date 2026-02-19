@@ -54,7 +54,7 @@ export function BasicsForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
+        <Card className="bg-transparent border-0 shadow-none">
           <CardHeader>
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
