@@ -54,7 +54,7 @@ export function BasicsForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="bg-transparent backdrop-blur-lg border-white/10">
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
           <CardHeader>
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
@@ -66,7 +66,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Alex Doe" {...field} className="bg-transparent" />
+                    <Input placeholder="Alex Doe" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -79,7 +79,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Headline</FormLabel>
                   <FormControl>
-                    <Input placeholder="Full-Stack Developer" {...field} className="bg-transparent" />
+                    <Input placeholder="Full-Stack Developer" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -92,7 +92,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="alex.doe@email.com" {...field} className="bg-transparent" />
+                    <Input placeholder="alex.doe@email.com" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -105,7 +105,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input placeholder="123-456-7890" {...field} className="bg-transparent" />
+                    <Input placeholder="123-456-7890" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -118,7 +118,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="San Francisco, CA" {...field} className="bg-transparent" />
+                    <Input placeholder="San Francisco, CA" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,7 +131,7 @@ export function BasicsForm() {
                 <FormItem>
                   <FormLabel>Website</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://your-portfolio.com" {...field} className="bg-transparent" />
+                    <Input placeholder="https://your-portfolio.com" {...field} className="bg-transparent border-white/20" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
