@@ -194,7 +194,7 @@ const Sidebar = React.forwardRef<
           <div
             className="absolute inset-0 z-0 bg-black/70"
             data-ai-hint="AI robot coding"
-          />
+          ></div>
           <div className="relative z-10 flex h-full flex-col">{children}</div>
         </div>
       )
@@ -219,7 +219,7 @@ const Sidebar = React.forwardRef<
             <div
               className="absolute inset-0 z-0 bg-black/70"
               data-ai-hint="AI robot coding"
-            />
+            ></div>
             <div className="relative z-10 flex h-full w-full flex-col">
               {children}
             </div>
@@ -273,7 +273,7 @@ const Sidebar = React.forwardRef<
             <div
               className="absolute inset-0 z-0 bg-black/70"
               data-ai-hint="AI robot coding"
-            />
+            ></div>
             <div className="relative z-10 flex h-full flex-col">
               {children}
             </div>
