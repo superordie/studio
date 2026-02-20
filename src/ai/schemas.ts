@@ -44,7 +44,7 @@ export const RewriteResponsibilitiesInputSchema = z.object({
 export type RewriteResponsibilitiesInput = z.infer<typeof RewriteResponsibilitiesInputSchema>;
 
 export const RewriteResponsibilitiesOutputSchema = z.object({
-  bullets: z.array(z.string()).length(3).describe('An array containing exactly 3 rewritten, professional bullet points.'),
+  bullets: z.array(z.string()).describe('An array containing rewritten, professional bullet points.'),
 });
 export type RewriteResponsibilitiesOutput = z.infer<typeof RewriteResponsibilitiesOutputSchema>;
 
@@ -90,7 +90,7 @@ const AutofillExperienceSchema = z.object({
   company: z.string().describe('The name of the company.'),
   startDate: z.string().optional().describe('The start date of the employment, in YYYY-MM-DD format.'),
   endDate: z.string().optional().describe('The end date of the employment, in YYYY-MM-DD format. If current, enter "Present".'),
-  responsibilities: z.array(z.string()).length(3).describe('An array of exactly 3 bullet points summarizing key responsibilities and achievements.'),
+  responsibilities: z.array(z.string()).describe('An array of bullet points summarizing key responsibilities and achievements.'),
 });
 
 const AutofillEducationSchema = z.object({

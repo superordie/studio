@@ -125,11 +125,7 @@ export function AutofillForm() {
                 company: exp.company || '',
                 startDate: exp.startDate || '',
                 endDate: exp.endDate || '',
-                responsibilities: [
-                    exp.responsibilities?.[0] || '',
-                    exp.responsibilities?.[1] || '',
-                    exp.responsibilities?.[2] || '',
-                ] as [string, string, string],
+                responsibilities: exp.responsibilities || [],
             })) || [],
             education: aiData.education?.map(edu => ({
                 id: crypto.randomUUID(),

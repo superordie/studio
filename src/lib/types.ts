@@ -19,7 +19,7 @@ export type Experience = {
   company: string;
   startDate?: string;
   endDate?: string;
-  responsibilities: [string, string, string];
+  responsibilities: string[];
 };
 
 export type Education = {

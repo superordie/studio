@@ -34,7 +34,7 @@ const experienceSchema = z.object({
   company: z.string().min(2, 'Company name is too short.'),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  responsibilities: z.array(z.string().min(10, "Responsibility is too short.")).length(3, 'You must provide exactly 3 responsibilities.'),
+  responsibilities: z.array(z.string().min(10, "Responsibility is too short.")).min(1, 'At least one responsibility is required.'),
 });
 
 const formSchema = z.object({
@@ -82,7 +82,7 @@ export function ExperienceForm() {
       company: '',
       startDate: '',
       endDate: '',
-      responsibilities: ['', '', ''],
+      responsibilities: [''],
     });
   }
 
@@ -111,9 +111,7 @@ export function ExperienceForm() {
     setAiState(prev => ({ ...prev, [experienceItem.id]: { ...aiData, isGenerating: false } }));
 
     if (result.success && result.data) {
-      result.data.bullets.forEach((bullet, i) => {
-        form.setValue(`experience.${index}.responsibilities.${i}`, bullet, { shouldValidate: true });
-      });
+      form.setValue(`experience.${index}.responsibilities`, result.data.bullets, { shouldValidate: true });
       toast({
         title: 'Responsibilities Rewritten!',
         description: 'The AI has rewritten your responsibilities.',
@@ -126,6 +124,55 @@ export function ExperienceForm() {
       });
     }
   }
+  
+  function ResponsibilitiesArray({ experienceIndex }: { experienceIndex: number }) {
+    const { fields, append, remove } = useFieldArray({
+      control: form.control,
+      name: `experience.${experienceIndex}.responsibilities`,
+    });
+
+    return (
+        <div className="col-span-1 md:col-span-2 space-y-2">
+            <FormLabel>Responsibilities</FormLabel>
+            {fields.map((field, index) => (
+                <div key={field.id} className="flex items-start gap-2">
+                    <FormField
+                        control={form.control}
+                        name={`experience.${experienceIndex}.responsibilities.${index}`}
+                        render={({ field }) => (
+                            <FormItem className="flex-grow">
+                                <FormControl>
+                                    <Textarea placeholder={`Responsibility #${index + 1}`} {...field} rows={2} className="bg-transparent"/>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 mt-2 shrink-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => remove(index)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+            ))}
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => append('')}
+            >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Responsibility
+            </Button>
+            <FormMessage>{form.formState.errors.experience?.[experienceIndex]?.responsibilities?.message}</FormMessage>
+        </div>
+    );
+  }
+
 
   return (
     <Form {...form}>
@@ -151,19 +198,13 @@ export function ExperienceForm() {
                   <Trash2 className="h-4 w-4" />
                 </Button>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Form fields for experience */}
                   <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD or Present" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormDescription>Leave blank or enter 'Present' if current.</FormDescription><FormMessage /></FormItem>)} />
                 </div>
-                <div className="col-span-1 md:col-span-2 space-y-2">
-                   <FormLabel>Responsibilities (must provide 3)</FormLabel>
-                   {(field.responsibilities || []).map((_, respIndex) => (
-                     <FormField key={respIndex} control={form.control} name={`experience.${index}.responsibilities.${respIndex}`} render={({ field }) => (<FormItem><FormControl><Textarea placeholder={`Responsibility #${respIndex + 1}`} {...field} rows={2} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                   ))}
-                   <FormMessage>{form.formState.errors.experience?.[index]?.responsibilities?.message}</FormMessage>
-                </div>
+                
+                <ResponsibilitiesArray experienceIndex={index} />
                 
                 {/* AI Helper Collapsible */}
                 <Collapsible>
@@ -175,7 +216,7 @@ export function ExperienceForm() {
                   </CollapsibleTrigger>
                   <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-black/20 p-4">
                     <p className="text-sm text-muted-foreground">
-                      Add some rough notes or existing bullet points below, provide a target role you're applying for, and the AI will rewrite them into 3 professional responsibilities.
+                      Add some rough notes or existing bullet points below, provide a target role you're applying for, and the AI will rewrite them into a professional list of responsibilities.
                     </p>
                     <Textarea
                       placeholder="- Managed a team of developers...
