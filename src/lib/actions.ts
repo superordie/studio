@@ -1,12 +1,15 @@
 'use server';
 
 import { generateAbout } from '@/ai/flows/generate-about-section-content';
+import { rewriteAbout } from '@/ai/flows/rewrite-about-flow';
 import { rewriteResponsibilities } from '@/ai/flows/rewrite-responsibilities-flow';
 import { buildProjectFromEvidence } from '@/ai/flows/build-project-from-evidence-flow';
 import { autofillFromResume } from '@/ai/flows/autofill-from-resume-flow';
 import type {
   GenerateAboutInput,
   GenerateAboutOutput,
+  RewriteAboutInput,
+  RewriteAboutOutput,
   RewriteResponsibilitiesInput,
   RewriteResponsibilitiesOutput,
   BuildProjectFromEvidenceInput,
@@ -25,6 +28,19 @@ export async function generateAboutAction(
   } catch (error) {
     console.error(error);
     const errorMessage = error instanceof Error ? error.message : 'Failed to generate content.';
+    return { success: false, error: errorMessage };
+  }
+}
+
+export async function rewriteAboutAction(
+  input: RewriteAboutInput
+): Promise<{ success: boolean; data?: RewriteAboutOutput; error?: string }> {
+  try {
+    const output = await rewriteAbout(input);
+    return { success: true, data: output };
+  } catch (error) {
+    console.error(error);
+    const errorMessage = error instanceof Error ? error.message : 'Failed to rewrite content.';
     return { success: false, error: errorMessage };
   }
 }

@@ -19,11 +19,12 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useResume } from '@/context/resume-context';
 import { useToast } from '@/hooks/use-toast';
 import type { About } from '@/lib/types';
-import { generateAboutAction } from '@/lib/actions';
-import { GenerateAboutInputSchema } from '@/ai/schemas';
+import { generateAboutAction, rewriteAboutAction } from '@/lib/actions';
+import { GenerateAboutInputSchema, RewriteAboutInputSchema } from '@/ai/schemas';
 
 const aboutSchema = z.object({
   shortBio: z.string().max(280, 'Short bio is too long.').min(10, 'Short bio is too short.'),
@@ -37,11 +38,16 @@ const aiHelperSchema = GenerateAboutInputSchema.pick({tone: true}).extend({
   achievements: z.string().min(1, 'Please provide at least one achievement.'),
 });
 
+const aiRewriteSchema = RewriteAboutInputSchema.pick({tone: true}).extend({
+    instructions: z.string().optional(),
+});
+
 
 export function AboutForm() {
   const { resume, updateResume } = useResume();
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isRewriting, setIsRewriting] = useState(false);
 
   const form = useForm<About>({
     resolver: zodResolver(aboutSchema),
@@ -56,7 +62,12 @@ export function AboutForm() {
   const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
     resolver: zodResolver(aiHelperSchema),
     defaultValues: { targetRoles: '', strengths: '', industries: '', achievements: '', tone: 'professional' },
-  })
+  });
+
+  const rewriteForm = useForm<z.infer<typeof aiRewriteSchema>>({
+    resolver: zodResolver(aiRewriteSchema),
+    defaultValues: { tone: 'professional', instructions: '' },
+  });
 
   async function handleGenerate(data: z.infer<typeof aiHelperSchema>) {
     setIsGenerating(true);
@@ -86,6 +97,46 @@ export function AboutForm() {
         description: result.error,
         variant: 'destructive',
       });
+    }
+  }
+
+  async function handleRewrite(data: z.infer<typeof aiRewriteSchema>) {
+    setIsRewriting(true);
+    const currentAbout = form.getValues();
+
+    if (!currentAbout.shortBio || !currentAbout.longAbout) {
+        toast({
+            title: 'Missing Content',
+            description: 'Please provide a short bio and about paragraph to rewrite.',
+            variant: 'destructive'
+        });
+        setIsRewriting(false);
+        return;
+    }
+
+    const input = {
+        shortBio: currentAbout.shortBio,
+        longAbout: currentAbout.longAbout,
+        tone: data.tone,
+        instructions: data.instructions,
+    };
+
+    const result = await rewriteAboutAction(input);
+    setIsRewriting(false);
+
+    if (result.success && result.data) {
+        form.setValue('shortBio', result.data.shortBio, { shouldValidate: true });
+        form.setValue('longAbout', result.data.longAbout, { shouldValidate: true });
+        toast({
+            title: 'Content Rewritten!',
+            description: 'The AI has rewritten your about section.',
+        });
+    } else {
+        toast({
+            title: 'Error',
+            description: result.error,
+            variant: 'destructive',
+        });
     }
   }
 
@@ -150,104 +201,85 @@ export function AboutForm() {
       </div>
 
       <div>
-        <Form {...aiForm}>
-          <form onSubmit={aiForm.handleSubmit(handleGenerate)}>
-            <Card className="bg-black/20 backdrop-blur-lg border-white/10">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Assistant</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Generate your "About" section with AI. Provide some details and a desired tone.
-                </p>
-                <FormField
-                  control={aiForm.control}
-                  name="targetRoles"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Target Roles</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., Product Manager, Front-end Developer" {...field} className="bg-transparent"/>
-                      </FormControl>
-                      <FormDescription>Separate with commas.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={aiForm.control}
-                  name="strengths"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Strengths</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., Leadership, Problem-solving" {...field} className="bg-transparent"/>
-                      </FormControl>
-                      <FormDescription>Separate with commas.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={aiForm.control}
-                  name="industries"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Industries</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., SaaS, Fintech, Healthcare" {...field} className="bg-transparent"/>
-                      </FormControl>
-                      <FormDescription>Separate with commas.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={aiForm.control}
-                  name="achievements"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Achievements</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="e.g., Increased sales by 20%, Launched a new feature" {...field} className="bg-transparent"/>
-                      </FormControl>
-                      <FormDescription>Separate with commas.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={aiForm.control}
-                  name="tone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tone</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger className="bg-transparent">
-                            <SelectValue placeholder="Select a tone" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="professional">Professional</SelectItem>
-                          <SelectItem value="friendly">Friendly</SelectItem>
-                          <SelectItem value="innovative">Innovative</SelectItem>
-                          <SelectItem value="creative">Creative</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-              <CardFooter>
-                <Button type="submit" disabled={isGenerating}>
-                  {isGenerating ? 'Generating...' : 'Generate Content'}
-                </Button>
-              </CardFooter>
-            </Card>
-          </form>
-        </Form>
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
+            <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Assistant</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Tabs defaultValue="generate">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="generate">Generate</TabsTrigger>
+                        <TabsTrigger value="rewrite">Rewrite</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="generate" className="mt-4">
+                        <Form {...aiForm}>
+                        <form onSubmit={aiForm.handleSubmit(handleGenerate)} className="space-y-4">
+                            <p className="text-sm text-muted-foreground">
+                            Generate your "About" section from scratch. Provide some details and a desired tone.
+                            </p>
+                            <FormField control={aiForm.control} name="targetRoles" render={({ field }) => (<FormItem><FormLabel>Target Roles</FormLabel><FormControl><Textarea placeholder="e.g., Product Manager, Front-end Developer" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>)} />
+                            <FormField control={aiForm.control} name="strengths" render={({ field }) => (<FormItem><FormLabel>Strengths</FormLabel><FormControl><Textarea placeholder="e.g., Leadership, Problem-solving" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>)} />
+                            <FormField control={aiForm.control} name="industries" render={({ field }) => (<FormItem><FormLabel>Industries</FormLabel><FormControl><Textarea placeholder="e.g., SaaS, Fintech, Healthcare" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>)} />
+                            <FormField control={aiForm.control} name="achievements" render={({ field }) => (<FormItem><FormLabel>Achievements</FormLabel><FormControl><Textarea placeholder="e.g., Increased sales by 20%, Launched a new feature" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>)} />
+                            <FormField control={aiForm.control} name="tone" render={({ field }) => (<FormItem><FormLabel>Tone</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger className="bg-transparent"><SelectValue placeholder="Select a tone" /></SelectTrigger></FormControl><SelectContent><SelectItem value="professional">Professional</SelectItem><SelectItem value="friendly">Friendly</SelectItem><SelectItem value="innovative">Innovative</SelectItem><SelectItem value="creative">Creative</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                            <Button type="submit" disabled={isGenerating}>
+                                {isGenerating ? 'Generating...' : 'Generate Content'}
+                            </Button>
+                        </form>
+                        </Form>
+                    </TabsContent>
+                    <TabsContent value="rewrite" className="mt-4">
+                        <Form {...rewriteForm}>
+                            <form onSubmit={rewriteForm.handleSubmit(handleRewrite)} className="space-y-4">
+                                <p className="text-sm text-muted-foreground">
+                                Rewrite your existing bio and about paragraph with a different tone or specific instructions.
+                                </p>
+                                <FormField
+                                    control={rewriteForm.control}
+                                    name="instructions"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Instructions</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="e.g., Make it more concise, focus on leadership" {...field} className="bg-transparent"/>
+                                        </FormControl>
+                                        <FormDescription>Optional: Give the AI specific guidance.</FormDescription>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={rewriteForm.control}
+                                    name="tone"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Tone</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                            <SelectTrigger className="bg-transparent">
+                                                <SelectValue placeholder="Select a tone" />
+                                            </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="professional">Professional</SelectItem>
+                                                <SelectItem value="friendly">Friendly</SelectItem>
+                                                <SelectItem value="innovative">Innovative</SelectItem>
+                                                <SelectItem value="creative">Creative</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <Button type="submit" disabled={isRewriting}>
+                                    {isRewriting ? 'Rewriting...' : 'Rewrite with AI'}
+                                </Button>
+                            </form>
+                        </Form>
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
       </div>
     </div>
   );

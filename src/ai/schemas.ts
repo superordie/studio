@@ -21,6 +21,19 @@ export const GenerateAboutOutputSchema = z.object({
 export type GenerateAboutOutput = z.infer<typeof GenerateAboutOutputSchema>;
 
 
+// Schemas for rewriteAbout flow
+export const RewriteAboutInputSchema = z.object({
+  shortBio: z.string().describe('The current short bio text.'),
+  longAbout: z.string().describe('The current "About Me" paragraph text.'),
+  tone: z.string().describe('The desired tone for the rewritten content (e.g., professional, friendly, innovative).'),
+  instructions: z.string().optional().describe('Specific instructions for the AI, e.g., "make it more concise" or "emphasize my project management experience".'),
+});
+export type RewriteAboutInput = z.infer<typeof RewriteAboutInputSchema>;
+
+export const RewriteAboutOutputSchema = GenerateAboutOutputSchema;
+export type RewriteAboutOutput = GenerateAboutOutput;
+
+
 // Schemas for rewriteResponsibilities flow
 export const RewriteResponsibilitiesInputSchema = z.object({
   rawBullets: z.array(z.string()).describe('A list of raw, user-provided bullet points about their responsibilities.'),
