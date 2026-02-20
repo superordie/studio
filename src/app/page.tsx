@@ -22,9 +22,12 @@ export default function IntroPage() {
             Build Your Professional Story, Powered by AI
         </h2>
 
-        <p className="text-lg md:text-xl text-neutral-200 max-w-2xl mx-auto mb-8">
-            Create a stunning, professional online resume and portfolio in minutes. Let our AI assistant help you craft the perfect content, from your bio to project descriptions.
-        </p>
+<p className="text-lg md:text-xl text-neutral-200 max-w-2xl mx-auto">
+  Create a polished online resume and project portfolio in minutes.
+</p>
+<p className="text-lg md:text-xl text-neutral-200 max-w-2xl mx-auto mt-4 mb-8">
+  Our AI helps you write stronger content, organize your experience, and publish a professional personal site.
+</p>
 
         <Link href="/profile" passHref>
             <Button size="lg" className="text-lg px-8 py-6 bg-white text-primary hover:bg-neutral-200">

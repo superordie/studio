@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, LayoutGrid, Send, Settings } from 'lucide-react';
+import { Home, LayoutGrid, Send, Settings, User } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
@@ -16,13 +16,13 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
+
 import { Button } from '@/components/ui/button';
-import { Logo } from './icons';
 
 const menuItems = [
-  { href: '/profile', label: 'Profile', icon: Home },
+  { href: '/profile', label: 'Profile', icon: User },
   { href: '/projects', label: 'Projects', icon: LayoutGrid },
-  { href: '/publish', label: 'Publish & Preview', icon: Send },
+  { href: '/publish', label: 'Preview & Publish', icon: Send },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -33,12 +33,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <Logo />
-            </Button>
+            <Link href="/">
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Home />
+              </Button>
+            </Link>
             <span className="text-lg font-semibold">ResumeKeeper</span>
           </div>
         </SidebarHeader>
+
         <SidebarContent>
           <SidebarMenu>
             {menuItems.map(({ href, label, icon: Icon }) => (
@@ -57,12 +60,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ))}
           </SidebarMenu>
         </SidebarContent>
+
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={{ children: 'Settings', side: 'right' }}
-              >
+              <SidebarMenuButton tooltip={{ children: 'Settings', side: 'right' }}>
                 <Settings />
                 <span>Settings</span>
               </SidebarMenuButton>
@@ -70,13 +72,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
+
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 md:h-16 md:px-6">
           <SidebarTrigger className="flex md:hidden" />
-           <div className="flex-1">
+          <div className="flex-1">
             <h1 className="text-lg font-semibold">ResumeKeeper</h1>
           </div>
         </header>
+
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>

@@ -14,8 +14,20 @@ export default function PublishPage() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Present';
+  
     try {
-      return format(new Date(dateString), 'MMM yyyy');
+      const date = new Date(dateString);
+  
+      // Force UTC so server and client match
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth(); // 0–11
+  
+      const monthNames = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+  
+      return `${monthNames[month]} ${year}`;
     } catch {
       return dateString;
     }
