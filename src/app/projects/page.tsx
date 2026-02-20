@@ -27,9 +27,9 @@ export default function ProjectsPage() {
     <div 
       className="relative -m-4 md:-m-6 p-4 md:p-6 bg-cover bg-center min-h-full dark"
       style={{
-        backgroundImage: "url('https://i.postimg.cc/yYvBGLp8/robots.png')"
+        backgroundImage: "url('https://i.postimg.cc/X78DSXHX/8fec61aa-d3d5-4032-bc21-5480a1d8c965.jpg')"
       }}
-      data-ai-hint="AI robot coding"
+      data-ai-hint="abstract background"
     >
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative z-10 space-y-6">
