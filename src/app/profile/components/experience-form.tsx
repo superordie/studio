@@ -32,7 +32,7 @@ const experienceSchema = z.object({
   id: z.string(),
   role: z.string().min(2, 'Role is too short.'),
   company: z.string().min(2, 'Company name is too short.'),
-  startDate: z.string().min(1, 'Start date is required.'),
+  startDate: z.string().optional(),
   endDate: z.string().optional(),
   responsibilities: z.array(z.string().min(10, "Responsibility is too short.")).length(3, 'You must provide exactly 3 responsibilities.'),
 });
@@ -154,7 +154,7 @@ export function ExperienceForm() {
                   {/* Form fields for experience */}
                   <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD or Present" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormDescription>Leave blank or enter 'Present' if current.</FormDescription><FormMessage /></FormItem>)} />
                 </div>
                 <div className="col-span-1 md:col-span-2 space-y-2">

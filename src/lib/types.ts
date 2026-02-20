@@ -1,9 +1,9 @@
 export type Basics = {
   name: string;
   email: string;
-  phone: string;
-  location: string;
-  website: string;
+  phone?: string;
+  location?: string;
+  website?: string;
   headline: string;
   profileImage?: string;
 };
@@ -17,8 +17,8 @@ export type Experience = {
   id: string;
   role: string;
   company: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
   responsibilities: [string, string, string];
 };
 
@@ -26,8 +26,8 @@ export type Education = {
   id: string;
   institution: string;
   degree: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
 };
 
 export type Project = {

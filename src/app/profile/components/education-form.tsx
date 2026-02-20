@@ -26,7 +26,7 @@ const educationSchema = z.object({
   id: z.string(),
   institution: z.string().min(2, 'Institution name is too short.'),
   degree: z.string().min(2, 'Degree is too short.'),
-  startDate: z.string().min(1, 'Start date is required.'),
+  startDate: z.string().optional(),
   endDate: z.string().optional(),
 });
 
@@ -128,7 +128,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                          <Input type="text" placeholder="YYYY-MM-DD" {...field} className="bg-transparent"/>
+                          <Input type="text" placeholder="YYYY-MM-DD" {...field} value={field.value || ''} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>

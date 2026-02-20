@@ -36,6 +36,7 @@ Instructions:
 8.  **Dates**: Format all dates as 'YYYY-MM-DD'. If only a year or month-year is provided, make a reasonable guess for the day (e.g., the 1st of the month).
 9.  **Guardrails**:
     *   Do not invent information that is not present in the resume text (with the exception of the 'About' section if it's missing).
+    *   If a specific field like a date cannot be found, return it as an empty string or omit it.
     *   If a section (like Projects) is not present in the resume, return an empty array for it.
     *   Adhere strictly to the JSON schema, including returning exactly 3 responsibilities for each experience item.
 

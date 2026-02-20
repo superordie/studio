@@ -88,16 +88,16 @@ const AutofillAboutSchema = z.object({
 const AutofillExperienceSchema = z.object({
   role: z.string().describe('The job title or role.'),
   company: z.string().describe('The name of the company.'),
-  startDate: z.string().describe('The start date of the employment, in YYYY-MM-DD format.'),
-  endDate: z.string().describe('The end date of the employment, in YYYY-MM-DD format. If current, use a recent date or "Present".'),
+  startDate: z.string().optional().describe('The start date of the employment, in YYYY-MM-DD format.'),
+  endDate: z.string().optional().describe('The end date of the employment, in YYYY-MM-DD format. If current, use a recent date or "Present".'),
   responsibilities: z.array(z.string()).length(3).describe('An array of exactly 3 bullet points summarizing key responsibilities and achievements.'),
 });
 
 const AutofillEducationSchema = z.object({
     institution: z.string().describe('The name of the educational institution.'),
     degree: z.string().describe('The degree obtained, e.g., "B.S. in Computer Science".'),
-    startDate: z.string().describe('The start date of the education, in YYYY-MM-DD format.'),
-    endDate: z.string().describe('The end date of the education, in YYYY-MM-DD format.'),
+    startDate: z.string().optional().describe('The start date of the education, in YYYY-MM-DD format.'),
+    endDate: z.string().optional().describe('The end date of the education, in YYYY-MM-DD format.'),
 });
 
 const AutofillProjectSchema = z.object({

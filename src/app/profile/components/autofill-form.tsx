@@ -114,38 +114,39 @@ export function AutofillForm() {
 
       if (result.success && result.data) {
         // We have the data, now we need to merge it with our resume structure,
-        // adding IDs and filling in any blanks.
+        // adding IDs and filling in any blanks to make it more robust.
         const aiData = result.data;
         const newResume = {
             basics: { ...initialResumeData.basics, ...aiData.basics },
             about: { ...initialResumeData.about, ...aiData.about },
             experience: aiData.experience?.map(exp => ({
-                ...exp,
                 id: crypto.randomUUID(),
+                role: exp.role || '',
+                company: exp.company || '',
+                startDate: exp.startDate || '',
+                endDate: exp.endDate || '',
+                responsibilities: [
+                    exp.responsibilities?.[0] || '',
+                    exp.responsibilities?.[1] || '',
+                    exp.responsibilities?.[2] || '',
+                ] as [string, string, string],
             })) || [],
             education: aiData.education?.map(edu => ({
-                ...edu,
                 id: crypto.randomUUID(),
+                institution: edu.institution || '',
+                degree: edu.degree || '',
+                startDate: edu.startDate || '',
+                endDate: edu.endDate || '',
             })) || [],
             projects: aiData.projects?.map(proj => ({
-                ...proj,
                 id: crypto.randomUUID(),
+                title: proj.title || '',
+                description: proj.description || '',
                 evidence: proj.evidence || [],
                 coverImage: `https://picsum.photos/seed/${crypto.randomUUID()}/600/400`,
             })) || [],
         };
         
-        // The AI output for experience responsibilities needs to fit into a tuple.
-        // Let's ensure it does. The schema already enforces length 3.
-        newResume.experience = newResume.experience.map(exp => ({
-            ...exp,
-            responsibilities: [
-                exp.responsibilities[0] || '',
-                exp.responsibilities[1] || '',
-                exp.responsibilities[2] || '',
-            ] as [string, string, string]
-        }));
-
         // Set a new random profile image on autofill
         newResume.basics.profileImage = `https://picsum.photos/seed/${crypto.randomUUID()}/200/200`;
         
