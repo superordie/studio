@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -153,8 +154,8 @@ export function ExperienceForm() {
                   {/* Form fields for experience */}
                   <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date (or leave blank)</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="text" placeholder="YYYY-MM-DD or Present" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormDescription>Leave blank or enter 'Present' if current.</FormDescription><FormMessage /></FormItem>)} />
                 </div>
                 <div className="col-span-1 md:col-span-2 space-y-2">
                    <FormLabel>Responsibilities (must provide 3)</FormLabel>

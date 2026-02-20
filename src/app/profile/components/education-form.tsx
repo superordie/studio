@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -127,7 +128,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} className="bg-transparent"/>
+                          <Input type="text" placeholder="YYYY-MM-DD" {...field} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -140,8 +141,9 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} className="bg-transparent"/>
+                          <Input type="text" placeholder="YYYY-MM-DD or Present" {...field} value={field.value || ''} className="bg-transparent"/>
                         </FormControl>
+                        <FormDescription>Leave blank or enter 'Present' if current.</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
