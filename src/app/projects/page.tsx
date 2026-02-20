@@ -44,7 +44,7 @@ export default function ProjectsPage() {
         {resume.projects.length > 0 ? (
           <ProjectList projects={resume.projects} onEdit={handleEditProject} />
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-white/10 bg-black/20 backdrop-blur-lg p-12 text-center text-primary-foreground">
+          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-white/20 bg-transparent p-12 text-center text-primary-foreground">
               <h3 className="text-xl font-medium">No projects yet</h3>
               <p className="text-sm text-muted-foreground mt-2 mb-4">Add your first project to showcase your work.</p>
               <Button onClick={handleAddProject}>
