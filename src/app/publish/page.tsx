@@ -24,6 +24,17 @@ export default function PublishPage() {
   return (
     <div className="max-w-4xl mx-auto bg-card p-8 rounded-lg shadow-lg">
       <header className="text-center mb-8">
+        {basics.profileImage && (
+          <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden relative border-4 border-primary/20 shadow-lg">
+            <Image
+              src={basics.profileImage}
+              alt={basics.name}
+              layout="fill"
+              objectFit="cover"
+              data-ai-hint="person portrait"
+            />
+          </div>
+        )}
         <h1 className="text-4xl font-bold tracking-tight text-primary">{basics.name}</h1>
         <p className="text-xl text-muted-foreground mt-1">{basics.headline}</p>
         <p className="mt-4 text-base text-foreground max-w-2xl mx-auto">{about.shortBio}</p>

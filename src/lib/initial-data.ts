@@ -8,6 +8,7 @@ export const initialResumeData: Resume = {
     location: 'San Francisco, CA',
     website: 'alexdoe.dev',
     headline: 'Full-Stack Developer | Building for the Web',
+    profileImage: 'https://picsum.photos/seed/alex-doe/200/200',
   },
   about: {
     shortBio: 'Innovative Full-Stack Developer with a passion for creating seamless user experiences and robust back-end solutions.',

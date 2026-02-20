@@ -5,6 +5,7 @@ export type Basics = {
   location: string;
   website: string;
   headline: string;
+  profileImage?: string;
 };
 
 export type About = {

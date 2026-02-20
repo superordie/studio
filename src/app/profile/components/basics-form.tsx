@@ -27,6 +27,7 @@ const basicsSchema = z.object({
   phone: z.string().optional(),
   location: z.string().optional(),
   website: z.string().url('Invalid URL.').optional().or(z.literal('')),
+  profileImage: z.string().url('Invalid URL for profile image.').optional().or(z.literal('')),
 });
 
 export function BasicsForm() {
@@ -137,6 +138,21 @@ export function BasicsForm() {
                 </FormItem>
               )}
             />
+            <div className="md:col-span-2">
+              <FormField
+                control={form.control}
+                name="profileImage"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Profile Image URL</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://your-image.com/profile.png" {...field} className="bg-transparent border-white/20" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </CardContent>
           <CardFooter>
             <Button type="submit">Save Changes</Button>

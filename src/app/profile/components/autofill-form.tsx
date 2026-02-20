@@ -145,6 +145,9 @@ export function AutofillForm() {
                 exp.responsibilities[2] || '',
             ] as [string, string, string]
         }));
+
+        // Set a new random profile image on autofill
+        newResume.basics.profileImage = `https://picsum.photos/seed/${crypto.randomUUID()}/200/200`;
         
         setResume(newResume);
         toast({ title: 'Success!', description: 'Your profile has been autofilled. Please review the information.' });
