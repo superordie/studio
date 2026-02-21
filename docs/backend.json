@@ -1,103 +1,456 @@
 {
   "entities": {
-    "Basics": {
-      "title": "Basics",
-      "description": "Basic user information.",
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
       "type": "object",
+      "description": "Represents a user account in the ResumeKeeper application, linking all portfolio data to a specific individual. This entity focuses on user identification and metadata, assuming an external system handles authentication credentials securely.",
       "properties": {
-        "name": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "phone": { "type": "string" },
-        "location": { "type": "string" },
-        "website": { "type": "string", "format": "uri" },
-        "headline": { "type": "string" },
-        "profileImage": { "type": "string", "format": "uri" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary email address associated with the user's account.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating the last time the user account was updated.",
+          "format": "date-time"
+        }
       },
-      "required": ["name", "email", "headline"]
+      "required": [
+        "id",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
     },
-    "About": {
-      "title": "About",
-      "description": "User's biography.",
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
       "type": "object",
+      "description": "Stores the fundamental personal information, contact details, and 'About' section content that forms the core of a user's resume or portfolio.",
       "properties": {
-        "longAbout": { "type": "string" },
-        "shortBio": { "type": "string" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User this profile belongs to. (Relationship: User 1:N UserProfile)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "title": {
+          "type": "string",
+          "description": "The user's current professional title or target role (e.g., 'Senior Software Engineer')."
+        },
+        "email": {
+          "type": "string",
+          "description": "A contact email address for the user, distinct from login email if necessary.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "A contact phone number for the user."
+        },
+        "website": {
+          "type": "string",
+          "description": "URL to the user's personal website or online portfolio.",
+          "format": "uri"
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "description": "URL to the user's LinkedIn profile.",
+          "format": "uri"
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "URL to the user's GitHub profile.",
+          "format": "uri"
+        },
+        "location": {
+          "type": "string",
+          "description": "The user's current location (e.g., 'City, State, Country')."
+        },
+        "shortBio": {
+          "type": "string",
+          "description": "A brief, 1-2 sentence biographical summary of the user, often AI-generated or assisted."
+        },
+        "aboutParagraph": {
+          "type": "string",
+          "description": "A more extensive 'About' paragraph (80-120 words) detailing the user's background, skills, and career aspirations, often AI-generated or assisted."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture or avatar.",
+          "format": "uri"
+        }
       },
-      "required": ["longAbout", "shortBio"]
+      "required": [
+        "id",
+        "userId",
+        "firstName",
+        "lastName",
+        "title",
+        "email",
+        "shortBio",
+        "aboutParagraph"
+      ]
     },
-    "Experience": {
-      "title": "Experience",
-      "description": "A single work experience entry.",
+    "JobExperience": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobExperience",
       "type": "object",
+      "description": "Details about a single professional work experience entry in a user's resume, including job title, company, dates, and exactly three key responsibilities.",
       "properties": {
-        "id": { "type": "string" },
-        "role": { "type": "string" },
-        "company": { "type": "string" },
-        "startDate": { "type": "string" },
-        "endDate": { "type": "string" },
-        "responsibilities": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobExperience entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User this job experience belongs to. (Relationship: User 1:N JobExperience)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The user's job title for this employment period (e.g., 'Software Developer')."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company where the experience was gained."
+        },
+        "companyLocation": {
+          "type": "string",
+          "description": "The geographic location of the company (e.g., 'New York, NY')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the employment period.",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the employment period. This can be null if 'isCurrent' is true.",
+          "format": "date"
+        },
+        "isCurrent": {
+          "type": "boolean",
+          "description": "A flag indicating if this is the user's current job."
+        },
+        "responsibility1": {
+          "type": "string",
+          "description": "The first primary responsibility or achievement associated with this job experience. (Application enforces exactly 3 responsibilities)."
+        },
+        "responsibility2": {
+          "type": "string",
+          "description": "The second primary responsibility or achievement associated with this job experience. (Application enforces exactly 3 responsibilities)."
+        },
+        "responsibility3": {
+          "type": "string",
+          "description": "The third primary responsibility or achievement associated with this job experience. (Application enforces exactly 3 responsibilities)."
+        }
       },
-      "required": ["id", "role", "company", "responsibilities"]
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "companyName",
+        "startDate",
+        "isCurrent",
+        "responsibility1",
+        "responsibility2",
+        "responsibility3"
+      ]
     },
     "Education": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Education",
-      "description": "A single education entry.",
       "type": "object",
+      "description": "Details about a single educational background entry, including the institution, degree, field of study, and dates of attendance.",
       "properties": {
-        "id": { "type": "string" },
-        "institution": { "type": "string" },
-        "degree": { "type": "string" },
-        "startDate": { "type": "string" },
-        "endDate": { "type": "string" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Education entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User this education entry belongs to. (Relationship: User 1:N Education)"
+        },
+        "institutionName": {
+          "type": "string",
+          "description": "The name of the educational institution (e.g., 'University of California, Berkeley')."
+        },
+        "degree": {
+          "type": "string",
+          "description": "The degree obtained (e.g., 'Bachelor of Science', 'Master of Arts')."
+        },
+        "fieldOfStudy": {
+          "type": "string",
+          "description": "The user's major or primary field of study (e.g., 'Computer Science', 'Literature')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the education period.",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the education period.",
+          "format": "date"
+        },
+        "gpa": {
+          "type": "string",
+          "description": "The user's Grade Point Average or equivalent academic achievement (e.g., '3.8/4.0', 'First Class Honours')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Additional details about the education, such as honors, awards, or relevant coursework."
+        }
       },
-      "required": ["id", "institution", "degree"]
-    },
-    "ProjectEvidence": {
-      "title": "Project Evidence",
-      "type": "object",
-      "properties": {
-        "type": { "type": "string", "enum": ["url", "file"] },
-        "value": { "type": "string" },
-        "name": { "type": "string" }
-      },
-      "required": ["type", "value"]
+      "required": [
+        "id",
+        "userId",
+        "institutionName",
+        "degree",
+        "fieldOfStudy",
+        "startDate",
+        "endDate"
+      ]
     },
     "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Project",
-      "description": "A single project entry.",
       "type": "object",
+      "description": "Details about a single project created by the user to showcase in their portfolio, including its title, description, and links.",
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "evidence": {
-          "type": "array",
-          "items": { "$ref": "#/entities/ProjectEvidence" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Project entity."
         },
-        "coverImage": { "type": "string", "format": "uri" }
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User this project belongs to. (Relationship: User 1:N Project)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A comprehensive description of the project, covering its purpose, technologies used, and outcomes."
+        },
+        "projectUrl": {
+          "type": "string",
+          "description": "The URL to the live project, demo, or relevant external landing page.",
+          "format": "uri"
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "The URL to the project's source code repository on GitHub or a similar platform.",
+          "format": "uri"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "An integer value defining the preferred display order of the project within the user's portfolio."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "URL to a thumbnail image, cover photo, or video preview for the project.",
+          "format": "uri"
+        }
       },
-      "required": ["id", "title", "description", "evidence"]
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "displayOrder"
+      ]
     },
-    "Resume": {
-      "title": "Resume",
-      "description": "The complete resume data for a user.",
+    "ProjectEvidence": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProjectEvidence",
       "type": "object",
+      "description": "Represents an individual evidence source (either a URL or an uploaded file) associated with a project. Each project must have at least one evidence source.",
       "properties": {
-        "basics": { "$ref": "#/entities/Basics" },
-        "about": { "$ref": "#/entities/About" },
-        "experience": { "type": "array", "items": { "$ref": "#/entities/Experience" } },
-        "education": { "type": "array", "items": { "$ref": "#/entities/Education" } },
-        "projects": { "type": "array", "items": { "$ref": "#/entities/Project" } }
-      }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ProjectEvidence entity."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Reference to the Project this evidence belongs to. (Relationship: Project 1:N ProjectEvidence)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of evidence, either 'url' for an external link or 'file' for an uploaded document/image (e.g., screenshot, document)."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL for the evidence, applicable when 'type' is 'url'.",
+          "format": "uri"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "The URL to the uploaded file in cloud storage, applicable when 'type' is 'file'.",
+          "format": "uri"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "The original file name of the uploaded evidence, applicable when 'type' is 'file'."
+        },
+        "description": {
+          "type": "string",
+          "description": "An optional descriptive text for the evidence source."
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "type"
+      ]
     }
   },
   "auth": {
-    "providers": ["google.com"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/Resume" },
-      "description": "Stores resume data for each user."
-    }
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Top-level collection for storing basic user account metadata. Document ID (`userId`) matches Firebase Authentication UID. This document contains the 'User' entity information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userProfile/data",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Subcollection storing the user's detailed personal profile information. This is a 1:1 relationship with the user, hence a fixed document ID 'data'. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/jobExperiences/{jobExperienceId}",
+        "definition": {
+          "entityName": "JobExperience",
+          "schema": {
+            "$ref": "#/backend/entities/JobExperience"
+          },
+          "description": "Subcollection storing individual job experience entries for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this job experience."
+            },
+            {
+              "name": "jobExperienceId",
+              "description": "The unique identifier for a specific job experience entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/education/{educationId}",
+        "definition": {
+          "entityName": "Education",
+          "schema": {
+            "$ref": "#/backend/entities/Education"
+          },
+          "description": "Subcollection storing individual education entries for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this education entry."
+            },
+            {
+              "name": "educationId",
+              "description": "The unique identifier for a specific education entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Subcollection storing individual project details for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this project."
+            },
+            {
+              "name": "projectId",
+              "description": "The unique identifier for a specific project."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}/projectEvidence/{evidenceId}",
+        "definition": {
+          "entityName": "ProjectEvidence",
+          "schema": {
+            "$ref": "#/backend/entities/ProjectEvidence"
+          },
+          "description": "Nested subcollection storing evidence (URLs or files) for a specific project. CRITICAL: Each ProjectEvidence document MUST include the 'userId' of the project's owner, denormalized for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the parent project."
+            },
+            {
+              "name": "projectId",
+              "description": "The unique identifier of the parent project."
+            },
+            {
+              "name": "evidenceId",
+              "description": "The unique identifier for a specific piece of project evidence."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The provided error 'auth/api-key-not-valid' indicates a misconfiguration of Firebase client-side initialization, specifically with the `apiKey`. This is unrelated to the Firestore data structure design. To fix this, ensure your `firebaseConfig` object (typically defined in your Next.js application's Firebase client-side setup) correctly includes a valid `apiKey` obtained from your Firebase project settings. Verify environment variables are correctly loaded and passed to `firebase.initializeApp()`.\n\nRegarding the Firestore data structure for ResumeKeeper, the design prioritizes Authorization Independence and Structural Segregation to ensure robust, debuggable security rules and efficient queries. All user-specific data is organized under a top-level `/users/{userId}` collection, leveraging Firebase Authentication's `request.auth.uid` for ownership.\n\n1.  **Authorization Independence (Denormalization):**\n    *   For `UserProfile`, `JobExperience`, `Education`, and `Project` entities, which are direct children of a user, the `userId` field is explicitly included in each document. While the path `/users/{userId}/...` inherently provides the `userId`, this denormalization makes the authorization intent explicit within the document itself (`resource.data.userId`) and allows for consistent, atomic rule evaluations without `get()` operations on parent documents.\n    *   **Crucially for `ProjectEvidence`**: This entity is a subcollection of `Project`. To achieve authorization independence and avoid `get()` calls for parent project ownership, each `ProjectEvidence` document will also include the `userId` of the user who owns the parent `Project`. This denormalization allows security rules to evaluate access to `ProjectEvidence` solely based on `request.auth.uid == resource.data.userId`, thereby eliminating complex hierarchical `get()` dependencies.\n\n2.  **Structural Segregation (Homogeneous Security Posture):**\n    *   All data for ResumeKeeper is private to the user who created it. Therefore, all collections and subcollections related to a user's resume/portfolio are strictly segregated under their unique `/users/{userId}` path. This ensures that a single, clear security posture (owner-only access) applies to all documents within these user-specific branches, simplifying security rules immensely (e.g., `allow read, write: if request.auth.uid == request.resource.data.userId;`). There are no mixed public/private data within the same collection.\n\n3.  **QAPs (Rules are not Filters) and Efficient Listing:**\n    *   By structuring all user data under `/users/{userId}/` and consistently including the `userId` in each document (even when redundant with the path), security rules for `list` operations become highly efficient. A rule like `match /users/{userId}/{collectionId}/{documentId} { allow read: if request.auth.uid == userId; }` will naturally enforce that users can only list *their own* documents. This avoids filtering on the client-side or requiring complex server-side checks, upholding the QAPs principle effectively.\n\n4.  **Access Modeling:**\n    *   **Private Data:** The entire structure uses Path-Based ownership (`/users/{userId}/...`) combined with `userId` denormalization for explicit, robust private data management.\n    *   **Hierarchical Paths:** The 1:N relationships (User to Profile, Experience, Education, Project) and nested 1:N relationship (Project to ProjectEvidence) are naturally modeled using hierarchical paths (`/users/{userId}/jobExperiences/{jobExperienceId}`, `/users/{userId}/projects/{projectId}/projectEvidence/{evidenceId}`).\n\nThis design ensures simple `request.auth.uid == resource.data.userId` style rules will secure virtually all data, making the system highly debuggable, scalable, and secure."
   }
 }

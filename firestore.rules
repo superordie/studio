@@ -1,10 +1,182 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership security model. All data
+ * is considered private and can only be accessed by the user who created it. There is no
+ * concept of public data or shared access within this model.
+ *
+ * Data Structure: The entire data model is hierarchical, with all user-specific information
+ * nested under a top-level `/users/{userId}` collection. This structure naturally aligns with
+ * path-based security rules, ensuring that a user's access is confined to their own data tree.
+ * The `userId` in the path always corresponds to the Firebase Authentication UID.
+ *
+ * Key Security Decisions:
+ * - User Enumeration Disabled: Listing the top-level `/users` collection is explicitly
+ *   disallowed to prevent malicious actors from discovering all registered user IDs.
+ * - Strict Ownership: A user can only read or write documents within their own
+ *   `/users/{userId}` data tree. Access is denied for any path where the `{userId}`
+ *   does not match the authenticated user's UID.
+ * - No Public Access: All collections and subcollections are private by default. There are
+ *   no publicly readable or writable collections.
+ *
+ * Denormalization for Authorization: To ensure fast and simple security rule evaluation, a
+ * `userId` field is denormalized (copied) onto every single document, including deeply nested
+ * ones like `ProjectEvidence`. This strategy avoids slow and costly `get()` calls to parent
+ * documents for authorization checks. Rules can atomically validate ownership by checking
+ * `resource.data.userId`, making the security posture robust and performant.
+ *
+ * Structural Segregation: By segregating all data into private, user-owned trees, the rules
+ * remain simple and consistent. There is no need for complex conditional logic to handle
+ * mixed public/private data within the same collection.
+ */
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Helper functions to improve readability and maintainability.
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the primary function for enforcing user ownership.
+     * @param userId The user ID to check against the authenticated user's UID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the document being accessed already exists in Firestore.
+     * This is critical for secure update and delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Combines ownership and existence checks for update/delete operations.
+     * Ensures an authenticated user can only modify or delete their own existing documents.
+     * @param userId The user ID to check for ownership.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Validates that incoming data for a new document contains a 'userId' field
+     * that matches the owner's UID. Enforces denormalization for authorization.
+     * @param userId The user ID from the path to validate against.
+     */
+    function incomingDataHasValidOwner(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Validates that the 'userId' field on a document is immutable and cannot be changed
+     * during an update operation, preventing ownership transfer.
+     */
+    function ownerIsImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Manages core user account data. Users can create, read, and update
+     *              their own user document, but cannot list or view other user documents.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own document: `create /users/user_abc` with auth.uid=`user_abc`.
+     * @deny  (list) Any user attempting to list all users: `list /users`.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
     match /users/{userId} {
-      // Users can read and write their own resume document.
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the user's detailed profile information. Only the document
+     *              owner can manage their profile data.
+     * @path /users/{userId}/userProfile/data
+     * @allow (update) An authenticated user updating their profile: `update /users/user_abc/userProfile/data` with auth.uid=`user_abc`.
+     * @deny  (get) Another user trying to read the profile: `get /users/user_abc/userProfile/data` with auth.uid=`user_xyz`.
+     * @principle Enforces document ownership for writes and validates relational integrity on create/update.
+     */
+    match /users/{userId}/userProfile/data {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingDataHasValidOwner(userId);
+      allow update: if isExistingOwner(userId) && ownerIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the user's job experience entries. Only the document
+     *              owner can create, read, update, or delete their own entries.
+     * @path /users/{userId}/jobExperiences/{jobExperienceId}
+     * @allow (create) An authenticated user adding a job: `create /users/user_abc/jobExperiences/job1` with auth.uid=`user_abc`.
+     * @deny  (list) Another user trying to list jobs: `list /users/user_abc/jobExperiences` with auth.uid=`user_xyz`.
+     * @principle Enforces document ownership for writes and validates relational integrity on create/update.
+     */
+    match /users/{userId}/jobExperiences/{jobExperienceId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingDataHasValidOwner(userId);
+      allow update: if isExistingOwner(userId) && ownerIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the user's education entries. Only the document
+     *              owner can manage their education history.
+     * @path /users/{userId}/education/{educationId}
+     * @allow (delete) An authenticated user removing an education entry: `delete /users/user_abc/education/edu1` with auth.uid=`user_abc`.
+     * @deny  (create) An unauthenticated user trying to add an entry: `create /users/user_abc/education/edu2` with no auth.
+     * @principle Enforces document ownership for writes and validates relational integrity on create/update.
+     */
+    match /users/{userId}/education/{educationId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingDataHasValidOwner(userId);
+      allow update: if isExistingOwner(userId) && ownerIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the user's project entries. Only the document
+     *              owner can manage their portfolio projects.
+     * @path /users/{userId}/projects/{projectId}
+     * @allow (list) An authenticated user listing their own projects: `list /users/user_abc/projects` with auth.uid=`user_abc`.
+     * @deny  (update) Another user trying to modify a project: `update /users/user_abc/projects/proj1` with auth.uid=`user_xyz`.
+     * @principle Enforces document ownership for writes and validates relational integrity on create/update.
+     */
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingDataHasValidOwner(userId);
+      allow update: if isExistingOwner(userId) && ownerIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures evidence for a user's project. Access is granted based on the
+     *              denormalized `userId` field, avoiding a `get()` on the parent project.
+     * @path /users/{userId}/projects/{projectId}/projectEvidence/{evidenceId}
+     * @allow (create) Owner adding evidence to their project: `create /users/user_abc/.../projectEvidence/ev1` with auth.uid=`user_abc`.
+     * @deny  (get) Another user trying to view evidence: `get /users/user_abc/.../projectEvidence/ev1` with auth.uid=`user_xyz`.
+     * @principle Uses denormalized ownership data (`userId` in the document) to provide fast, secure access to nested subcollections.
+     */
+    match /users/{userId}/projects/{projectId}/projectEvidence/{evidenceId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingDataHasValidOwner(userId);
+      allow update: if isExistingOwner(userId) && ownerIsImmutable();
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
