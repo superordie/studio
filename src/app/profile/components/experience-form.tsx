@@ -200,8 +200,8 @@ export function ExperienceForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="text" placeholder="DD-MM-YYYY" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="text" placeholder="DD-MM-YYYY or Present" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormDescription>Leave blank or enter 'Present' if current.</FormDescription><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                 </div>
                 
                 <ResponsibilitiesArray experienceIndex={index} />
