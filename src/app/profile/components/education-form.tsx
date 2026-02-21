@@ -75,7 +75,7 @@ export function EducationForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
+        <Card className="bg-transparent border-white/10">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Education</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={addEducation}>
@@ -85,7 +85,7 @@ export function EducationForm() {
           </CardHeader>
           <CardContent className="space-y-8">
             {fields.map((field, index) => (
-              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-black/20">
+              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-transparent">
                 <Button
                   type="button"
                   variant="ghost"

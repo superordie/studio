@@ -189,7 +189,7 @@ export function ExperienceForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
+        <Card className="bg-transparent border-white/10">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Work Experience</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={addExperience}>
@@ -199,7 +199,7 @@ export function ExperienceForm() {
           </CardHeader>
           <CardContent className="space-y-8">
             {fields.map((field, index) => (
-              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-black/20">
+              <div key={field.id} className="rounded-lg border border-white/10 p-4 space-y-4 relative bg-transparent">
                 <Button
                   type="button"
                   variant="ghost"
@@ -262,7 +262,7 @@ export function ExperienceForm() {
                       AI Rewrite Assistant
                     </Button>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-black/20 p-4">
+                  <CollapsibleContent className="mt-4 space-y-4 rounded-md border bg-transparent p-4">
                     <p className="text-sm text-muted-foreground">
                       Add some rough notes or existing bullet points below, provide a target role you're applying for, and the AI will rewrite them into a professional list of responsibilities.
                     </p>
