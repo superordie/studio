@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "Basics": {
+      "title": "Basics",
+      "description": "Basic user information.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "website": { "type": "string", "format": "uri" },
+        "headline": { "type": "string" },
+        "profileImage": { "type": "string", "format": "uri" }
+      },
+      "required": ["name", "email", "headline"]
+    },
+    "About": {
+      "title": "About",
+      "description": "User's biography.",
+      "type": "object",
+      "properties": {
+        "longAbout": { "type": "string" },
+        "shortBio": { "type": "string" }
+      },
+      "required": ["longAbout", "shortBio"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "A single work experience entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string" },
+        "company": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "responsibilities": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "role", "company", "responsibilities"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "A single education entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "institution": { "type": "string" },
+        "degree": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" }
+      },
+      "required": ["id", "institution", "degree"]
+    },
+    "ProjectEvidence": {
+      "title": "Project Evidence",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["url", "file"] },
+        "value": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["type", "value"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A single project entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/entities/ProjectEvidence" }
+        },
+        "coverImage": { "type": "string", "format": "uri" }
+      },
+      "required": ["id", "title", "description", "evidence"]
+    },
+    "Resume": {
+      "title": "Resume",
+      "description": "The complete resume data for a user.",
+      "type": "object",
+      "properties": {
+        "basics": { "$ref": "#/entities/Basics" },
+        "about": { "$ref": "#/entities/About" },
+        "experience": { "type": "array", "items": { "$ref": "#/entities/Experience" } },
+        "education": { "type": "array", "items": { "$ref": "#/entities/Education" } },
+        "projects": { "type": "array", "items": { "$ref": "#/entities/Project" } }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/Resume" },
+      "description": "Stores resume data for each user."
+    }
+  }
+}
