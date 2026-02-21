@@ -34,7 +34,7 @@ const experienceSchema = z.object({
   company: z.string().min(2, 'Company name is too short.'),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  responsibilities: z.array(z.string().min(10, "Responsibility is too short.")).min(1, 'At least one responsibility is required.'),
+  responsibilities: z.array(z.string()).min(1, 'At least one responsibility is required.'),
 });
 
 const formSchema = z.object({
