@@ -34,7 +34,7 @@ const experienceSchema = z.object({
   company: z.string().min(2, 'Company name is too short.'),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  responsibilities: z.array(z.string()).min(1, 'At least one responsibility is required.'),
+  responsibilities: z.array(z.string()),
 });
 
 const formSchema = z.object({
@@ -68,7 +68,15 @@ export function ExperienceForm() {
   });
 
   function onSubmit(data: z.infer<typeof formSchema>) {
-    updateResume({ experience: data.experience });
+    // Filter out experiences with no role or company, or no responsibilities
+    const filteredExperience = data.experience.filter(
+      (exp) =>
+        exp.role &&
+        exp.company &&
+        exp.responsibilities.length > 0 &&
+        exp.responsibilities.every((r) => r.trim() !== '')
+    );
+    updateResume({ experience: filteredExperience });
     toast({
       title: 'Success',
       description: 'Your experience has been updated.',
@@ -82,7 +90,7 @@ export function ExperienceForm() {
       company: '',
       startDate: '',
       endDate: '',
-      responsibilities: [''],
+      responsibilities: [],
     });
   }
 
@@ -134,6 +142,7 @@ export function ExperienceForm() {
     return (
         <div className="col-span-1 md:col-span-2 space-y-2">
             <FormLabel>Responsibilities</FormLabel>
+            {fields.length === 0 && <p className="text-sm text-muted-foreground pt-2">No responsibilities added yet.</p>}
             {fields.map((field, index) => (
                 <div key={field.id} className="flex items-start gap-2">
                     <FormField
