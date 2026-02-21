@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useFormContext } from 'react-hook-form';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Wand2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -46,6 +46,59 @@ const aiHelperSchema = z.object({
   targetRole: z.string().min(2, 'Please provide a target role.'),
 });
 
+
+function ResponsibilitiesArray({ experienceIndex }: { experienceIndex: number }) {
+  const { control, formState: { errors } } = useFormContext<z.infer<typeof formSchema>>();
+    
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `experience.${experienceIndex}.responsibilities`,
+  });
+
+  return (
+      <div className="col-span-1 md:col-span-2 space-y-2">
+          <FormLabel>Responsibilities</FormLabel>
+          {fields.length === 0 && <p className="text-sm text-muted-foreground pt-2">No responsibilities added yet.</p>}
+          {fields.map((field, index) => (
+              <div key={field.id} className="flex items-start gap-2">
+                  <FormField
+                      control={control}
+                      name={`experience.${experienceIndex}.responsibilities.${index}`}
+                      render={({ field }) => (
+                          <FormItem className="flex-grow">
+                              <FormControl>
+                                  <Textarea placeholder={`Responsibility #${index + 1}`} {...field} rows={2} className="bg-transparent"/>
+                              </FormControl>
+                              <FormMessage />
+                          </FormItem>
+                      )}
+                  />
+                  <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 mt-2 shrink-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => remove(index)}
+                  >
+                      <Trash2 className="h-4 w-4" />
+                  </Button>
+              </div>
+          ))}
+          <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => append('')}
+          >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Responsibility
+          </Button>
+          <FormMessage>{errors.experience?.[experienceIndex]?.responsibilities?.message}</FormMessage>
+      </div>
+  );
+}
+
+
 export function ExperienceForm() {
   const { resume, updateResume } = useResume();
   const { toast } = useToast();
@@ -72,9 +125,7 @@ export function ExperienceForm() {
     const filteredExperience = data.experience.filter(
       (exp) =>
         exp.role &&
-        exp.company &&
-        exp.responsibilities.length > 0 &&
-        exp.responsibilities.every((r) => r.trim() !== '')
+        exp.company
     );
     updateResume({ experience: filteredExperience });
     toast({
@@ -132,56 +183,6 @@ export function ExperienceForm() {
       });
     }
   }
-  
-  function ResponsibilitiesArray({ experienceIndex }: { experienceIndex: number }) {
-    const { fields, append, remove } = useFieldArray({
-      control: form.control,
-      name: `experience.${experienceIndex}.responsibilities`,
-    });
-
-    return (
-        <div className="col-span-1 md:col-span-2 space-y-2">
-            <FormLabel>Responsibilities</FormLabel>
-            {fields.length === 0 && <p className="text-sm text-muted-foreground pt-2">No responsibilities added yet.</p>}
-            {fields.map((field, index) => (
-                <div key={field.id} className="flex items-start gap-2">
-                    <FormField
-                        control={form.control}
-                        name={`experience.${experienceIndex}.responsibilities.${index}`}
-                        render={({ field }) => (
-                            <FormItem className="flex-grow">
-                                <FormControl>
-                                    <Textarea placeholder={`Responsibility #${index + 1}`} {...field} rows={2} className="bg-transparent"/>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 mt-2 shrink-0 text-muted-foreground hover:text-destructive"
-                        onClick={() => remove(index)}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                </div>
-            ))}
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => append('')}
-            >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Responsibility
-            </Button>
-            <FormMessage>{form.formState.errors.experience?.[experienceIndex]?.responsibilities?.message}</FormMessage>
-        </div>
-    );
-  }
-
 
   return (
     <Form {...form}>
