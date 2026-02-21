@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { Link, Paperclip, PlusCircle, Trash2, Wand2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -69,12 +69,12 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
 
   const form = useForm<Project>({
     resolver: zodResolver(projectSchema),
-    defaultValues: project || {
-      id: crypto.randomUUID(),
+    defaultValues: {
+      id: '',
       title: '',
       description: '',
       evidence: [],
-      coverImage: `https://picsum.photos/seed/${crypto.randomUUID()}/600/400`,
+      coverImage: '',
     },
     mode: 'onChange',
   });
@@ -83,6 +83,20 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
     resolver: zodResolver(aiHelperSchema),
     defaultValues: { role: '', techStack: '', evidenceTextOrUrlSummary: '' },
   });
+
+  useEffect(() => {
+    if (isOpen) {
+      const defaultData = project || {
+        id: crypto.randomUUID(),
+        title: '',
+        description: '',
+        evidence: [],
+        coverImage: `https://picsum.photos/seed/${crypto.randomUUID()}/600/400`,
+      };
+      form.reset(defaultData);
+      aiForm.reset({ role: '', techStack: '', evidenceTextOrUrlSummary: '' });
+    }
+  }, [isOpen, project, form, aiForm]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -140,15 +154,9 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
       toast({ title: 'Success', description: 'Project added.' });
     }
     setIsOpen(false);
-    form.reset();
-    aiForm.reset();
   }
   
   const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      form.reset(project || { id: crypto.randomUUID(), title: '', description: '', evidence: [] });
-      aiForm.reset();
-    }
     setIsOpen(open);
   }
 
