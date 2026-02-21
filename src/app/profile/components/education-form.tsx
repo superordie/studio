@@ -128,7 +128,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>Start Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} value={field.value || ''} className="bg-transparent"/>
+                          <Input placeholder="DD-MM-YYYY" {...field} value={field.value || ''} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -141,7 +141,7 @@ export function EducationForm() {
                       <FormItem>
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} value={field.value || ''} className="bg-transparent"/>
+                          <Input placeholder="DD-MM-YYYY or Present" {...field} value={field.value || ''} className="bg-transparent"/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
