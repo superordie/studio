@@ -6,28 +6,42 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, MapPin, Link as LinkIcon, ExternalLink, Paperclip } from 'lucide-react';
 import Image from 'next/image';
-import { format } from 'date-fns';
 
 export default function PublishPage() {
   const { resume } = useResume();
   const { basics, about, experience, education, projects } = resume;
 
   const formatDate = (dateString: string) => {
-    if (!dateString) return 'Present';
+    if (!dateString || dateString.toLowerCase() === 'present') return 'Present';
   
     try {
-      const date = new Date(dateString);
+      let date;
+      // Handle YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        const parts = dateString.split('-');
+        date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+      } 
+      // Handle DD-MM-YYYY
+      else if (/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
+        const parts = dateString.split('-');
+        date = new Date(Date.UTC(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0])));
+      } else {
+        // Fallback for other potential formats
+        const parsedDate = new Date(dateString);
+        if(isNaN(parsedDate.getTime())) throw new Error("Invalid date");
+        // Create a UTC date to avoid timezone issues
+        date = new Date(Date.UTC(parsedDate.getUTCFullYear(), parsedDate.getUTCMonth(), parsedDate.getUTCDate()));
+      }
+
+      if (isNaN(date.getTime())) {
+        return dateString;
+      }
   
-      // Force UTC so server and client match
+      const day = String(date.getUTCDate()).padStart(2, '0');
+      const month = String(date.getUTCMonth() + 1).padStart(2, '0');
       const year = date.getUTCFullYear();
-      const month = date.getUTCMonth(); // 0–11
   
-      const monthNames = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-      ];
-  
-      return `${monthNames[month]} ${year}`;
+      return `${day}-${month}-${year}`;
     } catch {
       return dateString;
     }

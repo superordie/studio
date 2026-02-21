@@ -20,7 +20,7 @@ export const initialResumeData: Resume = {
       id: 'exp1',
       role: 'Senior Software Engineer',
       company: 'Tech Solutions Inc.',
-      startDate: '2021-01-01',
+      startDate: '01-01-2021',
       endDate: 'Present',
       responsibilities: [
         'Led the development of a new client-facing dashboard using React and TypeScript.',
@@ -32,8 +32,8 @@ export const initialResumeData: Resume = {
       id: 'exp2',
       role: 'Software Engineer',
       company: 'Innovate Co.',
-      startDate: '2018-06-01',
-      endDate: '2020-12-31',
+      startDate: '01-06-2018',
+      endDate: '31-12-2020',
       responsibilities: [
         'Developed and maintained features for a large-scale e-commerce platform.',
         'Collaborated with designers to implement responsive and accessible user interfaces.',
@@ -46,8 +46,8 @@ export const initialResumeData: Resume = {
       id: 'edu1',
       institution: 'University of Technology',
       degree: 'B.S. in Computer Science',
-      startDate: '2014-09-01',
-      endDate: '2018-05-31',
+      startDate: '01-09-2014',
+      endDate: '31-05-2018',
     },
   ],
   projects: [

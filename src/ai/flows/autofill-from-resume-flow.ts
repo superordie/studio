@@ -22,7 +22,7 @@ const prompt = ai.definePrompt({
 
 Follow these rules strictly:
 1.  **Extract Information**: Pull out the user's basic contact information, a professional summary (about section), work experience, education, and any projects.
-2.  **Dates**: Format dates as YYYY-MM-DD if possible. If a position is current, use the string "Present" for the end date.
+2.  **Dates**: Format dates as DD-MM-YYYY if possible. If a position is current, use the string "Present" for the end date.
 3.  **Responsibilities**: For each job, extract the key responsibilities as an array of strings. Do not invent information. The number of responsibilities should match what is in the resume.
 4.  **Projects**: If projects are listed, extract their title and a description.
 5.  **Empty Fields**: If a piece of information is not present in the resume, the corresponding field in the JSON should be omitted or set to an empty string/array. Do not guess or invent data.
