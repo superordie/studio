@@ -6,6 +6,7 @@ import { useResume } from '@/context/resume-context';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useUser } from '@/firebase';
 
 function LoginScreen() {
     const { signIn } = useResume();
@@ -54,7 +55,7 @@ function PageLoader() {
 
 export function ConditionalLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const { user, loading } = useResume();
+    const { user, isUserLoading: loading } = useUser();
     
     const isProtectedPage = pathname !== '/';
 
