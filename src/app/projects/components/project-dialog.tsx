@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { Link, Paperclip, PlusCircle, Trash2, Wand2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -61,114 +61,87 @@ interface ProjectDialogProps {
   project?: Project;
 }
 
-export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps) {
-  const { resume, updateResume } = useResume();
-  const { toast } = useToast();
-  const isEditing = !!project;
-  const [isGenerating, setIsGenerating] = useState(false);
+// The form is extracted into its own component to ensure it fully remounts
+// with fresh state every time the dialog opens.
+function ProjectForm({ 
+    project: projectProp, 
+    onSave,
+    onCancel 
+}: {
+    project?: Project;
+    onSave: (data: Project) => void;
+    onCancel: () => void;
+}) {
+    const { toast } = useToast();
+    const [isGenerating, setIsGenerating] = useState(false);
+    const isEditing = !!projectProp;
 
-  const form = useForm<Project>({
-    resolver: zodResolver(projectSchema),
-    defaultValues: {
-      id: '',
-      title: '',
-      description: '',
-      evidence: [],
-      coverImage: '',
-    },
-    mode: 'onChange',
-  });
-  
-  const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
-    resolver: zodResolver(aiHelperSchema),
-    defaultValues: { role: '', techStack: '', evidenceTextOrUrlSummary: '' },
-  });
-
-  useEffect(() => {
-    if (isOpen) {
-      const defaultData = project || {
-        id: crypto.randomUUID(),
-        title: '',
-        description: '',
-        evidence: [],
-        coverImage: `https://picsum.photos/seed/${crypto.randomUUID()}/600/400`,
-      };
-      form.reset(defaultData);
-      aiForm.reset({ role: '', techStack: '', evidenceTextOrUrlSummary: '' });
-    }
-  }, [isOpen, project, form, aiForm]);
-
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: 'evidence',
-  });
-
-  async function handleGenerate(aiData: z.infer<typeof aiHelperSchema>) {
-    setIsGenerating(true);
-    const projectName = form.getValues('title');
-    if (!projectName) {
-      toast({
-        title: 'Project Title Required',
-        description: 'Please enter a project title before generating content.',
-        variant: 'destructive',
-      });
-      setIsGenerating(false);
-      return;
-    }
-
-    const result = await buildProjectAction({
-      projectName,
-      role: aiData.role,
-      techStack: aiData.techStack.split(',').map(t => t.trim()),
-      evidenceTextOrUrlSummary: aiData.evidenceTextOrUrlSummary,
+    const form = useForm<Project>({
+        resolver: zodResolver(projectSchema),
+        defaultValues: isEditing ? projectProp : {
+            id: crypto.randomUUID(),
+            title: '',
+            description: '',
+            evidence: [],
+            coverImage: `https://picsum.photos/seed/${crypto.randomUUID()}/600/400`,
+        },
+        mode: 'onChange',
     });
 
-    setIsGenerating(false);
+    const aiForm = useForm<z.infer<typeof aiHelperSchema>>({
+        resolver: zodResolver(aiHelperSchema),
+        defaultValues: { role: '', techStack: '', evidenceTextOrUrlSummary: '' },
+    });
 
-    if (result.success && result.data) {
-      const { summary, bullets } = result.data;
-      const newDescription = `${summary}\n\nKey aspects:\n- ${bullets.join('\n- ')}`;
-      form.setValue('description', newDescription, { shouldValidate: true });
-      toast({
-        title: 'Project Description Generated!',
-        description: 'The AI has created a summary and highlights for your project.',
-      });
-    } else {
-      toast({
-        title: 'Error',
-        description: result.error,
-        variant: 'destructive',
-      });
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: 'evidence',
+    });
+
+    async function handleGenerate(aiData: z.infer<typeof aiHelperSchema>) {
+        setIsGenerating(true);
+        const projectName = form.getValues('title');
+        if (!projectName) {
+            toast({
+                title: 'Project Title Required',
+                description: 'Please enter a project title before generating content.',
+                variant: 'destructive',
+            });
+            setIsGenerating(false);
+            return;
+        }
+
+        const result = await buildProjectAction({
+            projectName,
+            role: aiData.role,
+            techStack: aiData.techStack.split(',').map(t => t.trim()),
+            evidenceTextOrUrlSummary: aiData.evidenceTextOrUrlSummary,
+        });
+
+        setIsGenerating(false);
+
+        if (result.success && result.data) {
+            const { summary, bullets } = result.data;
+            const newDescription = `${summary}\n\nKey aspects:\n- ${bullets.join('\n- ')}`;
+            form.setValue('description', newDescription, { shouldValidate: true });
+            toast({
+                title: 'Project Description Generated!',
+                description: 'The AI has created a summary and highlights for your project.',
+            });
+        } else {
+            toast({
+                title: 'Error',
+                description: result.error,
+                variant: 'destructive',
+            });
+        }
     }
-  }
 
-  function onSubmit(data: Project) {
-    if (isEditing) {
-      const updatedProjects = resume.projects.map((p) =>
-        p.id === data.id ? data : p
-      );
-      updateResume({ projects: updatedProjects });
-      toast({ title: 'Success', description: 'Project updated.' });
-    } else {
-      updateResume({ projects: [...resume.projects, data] });
-      toast({ title: 'Success', description: 'Project added.' });
+    function onSubmit(data: Project) {
+        onSave(data);
     }
-    setIsOpen(false);
-  }
-  
-  const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
-  }
 
-  return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[625px] dark bg-black/20 backdrop-blur-lg border-white/10">
-        <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Project' : 'Add New Project'}</DialogTitle>
-          <DialogDescription>
-            Fill in the details of your project. You can also use the AI assistant to generate a description.
-          </DialogDescription>
-        </DialogHeader>
+    return (
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -281,11 +254,50 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Cancel</Button>
+              <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
               <Button type="submit">Save Project</Button>
             </DialogFooter>
           </form>
         </Form>
+    );
+}
+
+
+export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps) {
+  const { resume, updateResume } = useResume();
+  const { toast } = useToast();
+  const isEditing = !!project;
+
+  function handleSave(data: Project) {
+    if (isEditing) {
+      const updatedProjects = resume.projects.map((p) =>
+        p.id === data.id ? data : p
+      );
+      updateResume({ projects: updatedProjects });
+      toast({ title: 'Success', description: 'Project updated.' });
+    } else {
+      updateResume({ projects: [...resume.projects, data] });
+      toast({ title: 'Success', description: 'Project added.' });
+    }
+    setIsOpen(false);
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent className="sm:max-w-[625px] dark bg-black/20 backdrop-blur-lg border-white/10">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? 'Edit Project' : 'Add New Project'}</DialogTitle>
+          <DialogDescription>
+            Fill in the details of your project. You can also use the AI assistant to generate a description.
+          </DialogDescription>
+        </DialogHeader>
+        {isOpen && (
+            <ProjectForm 
+                project={project}
+                onSave={handleSave}
+                onCancel={() => setIsOpen(false)}
+            />
+        )}
       </DialogContent>
     </Dialog>
   );
