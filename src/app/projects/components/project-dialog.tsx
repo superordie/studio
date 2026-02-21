@@ -293,6 +293,7 @@ export function ProjectDialog({ isOpen, setIsOpen, project }: ProjectDialogProps
         </DialogHeader>
         {isOpen && (
             <ProjectForm 
+                key={project?.id || 'new-project'}
                 project={project}
                 onSave={handleSave}
                 onCancel={() => setIsOpen(false)}
