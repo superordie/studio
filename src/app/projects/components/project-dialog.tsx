@@ -173,7 +173,7 @@ function ProjectForm({
 
             <Collapsible>
               <CollapsibleTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="text-sm">
+                <Button type="button" variant="outline" size="sm" className="text-sm text-primary-foreground">
                   <Wand2 className="mr-2 h-4 w-4" />
                   AI Project Assistant
                 </Button>
@@ -244,10 +244,10 @@ function ProjectForm({
                 ))}
                  <FormMessage>{form.formState.errors.evidence?.message}</FormMessage>
                 <div className="flex gap-2 mt-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => append({type: 'url', value: ''})}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => append({type: 'url', value: ''})} className="text-primary-foreground">
                         <PlusCircle className="mr-2 h-4 w-4" /> Add URL
                     </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => append({type: 'file', value: ''})}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => append({type: 'file', value: ''})} className="text-primary-foreground">
                         <PlusCircle className="mr-2 h-4 w-4" /> Add File
                     </Button>
                 </div>
