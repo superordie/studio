@@ -165,7 +165,7 @@ export function AutofillForm() {
   };
 
   return (
-    <Card className="bg-black/20 backdrop-blur-lg border-white/10">
+    <Card className="bg-transparent border-white/10">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Autofill</CardTitle>
             <CardDescription>
