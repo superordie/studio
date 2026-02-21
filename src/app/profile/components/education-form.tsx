@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { useResume } from '@/context/resume-context';
 import { useToast } from '@/hooks/use-toast';
 import type { Education } from '@/lib/types';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const educationSchema = z.object({
   id: z.string(),
@@ -137,15 +138,39 @@ export function EducationForm() {
                   <FormField
                     control={form.control}
                     name={`education.${index}.endDate`}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>End Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} value={field.value || ''} className="bg-transparent"/>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                    render={({ field }) => {
+                        const isPresent = field.value === 'Present';
+                        return (
+                            <FormItem>
+                                <FormLabel>End Date</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        type="date"
+                                        {...field}
+                                        value={isPresent ? '' : field.value || ''}
+                                        disabled={isPresent}
+                                        className="bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
+                                    />
+                                </FormControl>
+                                <div className="flex items-center space-x-2 pt-2">
+                                    <Checkbox
+                                        id={`education-${index}-present`}
+                                        checked={isPresent}
+                                        onCheckedChange={(checked) => {
+                                            form.setValue(`education.${index}.endDate`, checked ? 'Present' : '', { shouldValidate: true });
+                                        }}
+                                    />
+                                    <label
+                                        htmlFor={`education-${index}-present`}
+                                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    >
+                                        I currently study here
+                                    </label>
+                                </div>
+                                <FormMessage />
+                            </FormItem>
+                        );
+                    }}
                   />
                 </div>
               </div>

@@ -28,6 +28,7 @@ import { useResume } from '@/context/resume-context';
 import { useToast } from '@/hooks/use-toast';
 import { rewriteResponsibilitiesAction } from '@/lib/actions';
 import type { Experience } from '@/lib/types';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const experienceSchema = z.object({
   id: z.string(),
@@ -122,7 +123,7 @@ export function ExperienceForm() {
   });
 
   function onSubmit(data: z.infer<typeof formSchema>) {
-    // Filter out experiences with no role or company, or no responsibilities
+    // Filter out experiences with no role or company
     const filteredExperience = data.experience.filter(
       (exp) =>
         exp.role &&
@@ -212,7 +213,43 @@ export function ExperienceForm() {
                   <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Software Engineer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input placeholder="Tech Company" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
                   <FormField control={form.control} name={`experience.${index}.startDate`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name={`experience.${index}.endDate`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} value={field.value || ''} className="bg-transparent"/></FormControl><FormMessage /></FormItem>)} />
+                  <FormField
+                    control={form.control}
+                    name={`experience.${index}.endDate`}
+                    render={({ field }) => {
+                        const isPresent = field.value === 'Present';
+                        return (
+                            <FormItem>
+                                <FormLabel>End Date</FormLabel>
+                                <FormControl>
+                                    <Input
+                                        type="date"
+                                        {...field}
+                                        value={isPresent ? '' : field.value || ''}
+                                        disabled={isPresent}
+                                        className="bg-transparent disabled:cursor-not-allowed disabled:opacity-50"
+                                    />
+                                </FormControl>
+                                <div className="flex items-center space-x-2 pt-2">
+                                    <Checkbox
+                                        id={`experience-${index}-present`}
+                                        checked={isPresent}
+                                        onCheckedChange={(checked) => {
+                                            form.setValue(`experience.${index}.endDate`, checked ? 'Present' : '', { shouldValidate: true });
+                                        }}
+                                    />
+                                    <label
+                                        htmlFor={`experience-${index}-present`}
+                                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    >
+                                        I currently work here
+                                    </label>
+                                </div>
+                                <FormMessage />
+                            </FormItem>
+                        );
+                    }}
+                  />
                 </div>
                 
                 <ResponsibilitiesArray experienceIndex={index} />
