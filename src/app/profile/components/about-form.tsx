@@ -153,7 +153,7 @@ export function AboutForm() {
       <div className="lg:col-span-2">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSave)}>
-            <Card className="bg-transparent border-white/10">
+            <Card className="bg-black/20 backdrop-blur-lg border-white/10">
               <CardHeader>
                 <CardTitle>About Section</CardTitle>
               </CardHeader>
@@ -201,7 +201,7 @@ export function AboutForm() {
       </div>
 
       <div>
-        <Card className="bg-transparent border-white/10">
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
             <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> AI Assistant</CardTitle>
             </CardHeader>

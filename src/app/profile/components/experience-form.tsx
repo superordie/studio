@@ -189,7 +189,7 @@ export function ExperienceForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <Card className="bg-transparent border-white/10">
+        <Card className="bg-black/20 backdrop-blur-lg border-white/10">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Work Experience</CardTitle>
             <Button type="button" variant="outline" size="sm" onClick={addExperience}>
