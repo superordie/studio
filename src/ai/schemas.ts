@@ -102,7 +102,7 @@ const AutofillEducationSchema = z.object({
 
 const AutofillProjectSchema = z.object({
     title: z.string().describe('The name of the project.'),
-    description: z.string().describe('A detailed description of the project, including a summary and 3 bullet points.'),
+    description: z.string().describe('A detailed description of the project.'),
     evidence: z.array(z.object({
         type: z.literal('url'),
         value: z.string().url(),

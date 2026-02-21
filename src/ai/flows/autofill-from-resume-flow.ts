@@ -1,9 +1,4 @@
 'use server';
-/**
- * @fileOverview A Genkit flow for parsing a resume and autofilling profile information.
- *
- * - autofillFromResume - A function that extracts structured data from resume text.
- */
 
 import { ai } from '@/ai/genkit';
 import {
@@ -23,19 +18,18 @@ const prompt = ai.definePrompt({
   name: 'autofillFromResumePrompt',
   input: { schema: AutofillFromResumeInputSchema },
   output: { schema: AutofillFromResumeOutputSchema },
-  prompt: `You are an expert resume parser. Your task is to extract structured information from the provided resume text and return it as a JSON object that conforms to the provided schema.
+  prompt: `You are an expert resume parser. Your task is to analyze the provided resume text and extract the information into a structured JSON format.
 
-Key Instructions:
-- Read the entire resume text and extract information for all sections: basics, about, experience, education, and projects.
-- For each work experience entry, extract the most important responsibilities as an array of strings.
-- For each project entry, the description should contain a brief summary and 3 bullet points.
-- If a section (like 'projects') is missing from the resume, return an empty array.
-- If a specific field (like a phone number or end date) is not available, return an empty string for that field.
-- Format all dates as 'YYYY-MM-DD'. If a day isn't specified, use the 1st of the month.
-- Return ONLY the structured JSON data. Do not include any extra text, commentary, or explanations before or after the JSON object.
+Follow these rules strictly:
+1.  **Extract Information**: Pull out the user's basic contact information, a professional summary (about section), work experience, education, and any projects.
+2.  **Dates**: Format dates as YYYY-MM-DD if possible. If a position is current, use the string "Present" for the end date.
+3.  **Responsibilities**: For each job, extract the key responsibilities as an array of strings. Do not invent information. The number of responsibilities should match what is in the resume.
+4.  **Projects**: If projects are listed, extract their title and a description.
+5.  **Empty Fields**: If a piece of information is not present in the resume, the corresponding field in the JSON should be omitted or set to an empty string/array. Do not guess or invent data.
+6.  **Output**: Your entire response MUST be only the JSON object that conforms to the output schema. Do not include any explanatory text, markdown, or any other characters before or after the JSON.
 
 Resume Text:
-{{{text}}}
+{{{resumeText}}}
 `,
 });
 
