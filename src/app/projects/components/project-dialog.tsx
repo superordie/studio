@@ -151,7 +151,7 @@ function ProjectForm({
                 <FormItem>
                   <FormLabel>Project Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="My Awesome Project" {...field} className="bg-transparent"/>
+                    <Input placeholder="My Awesome Project" {...field} className="bg-transparent text-white caret-white"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -164,7 +164,7 @@ function ProjectForm({
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="A brief description of your project." {...field} rows={5} className="bg-transparent"/>
+                    <Textarea placeholder="A brief description of your project." {...field} rows={5} className="bg-transparent text-white caret-white"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -185,21 +185,21 @@ function ProjectForm({
                       control={aiForm.control}
                       name="role"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Your Role</FormLabel><FormControl><Input placeholder="e.g., Lead Developer" {...field} className="bg-transparent"/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Your Role</FormLabel><FormControl><Input placeholder="e.g., Lead Developer" {...field} className="bg-transparent text-white caret-white"/></FormControl><FormMessage /></FormItem>
                       )}
                     />
                     <FormField
                       control={aiForm.control}
                       name="techStack"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Tech Stack</FormLabel><FormControl><Input placeholder="e.g., React, Node.js, PostgreSQL" {...field} className="bg-transparent"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Tech Stack</FormLabel><FormControl><Input placeholder="e.g., React, Node.js, PostgreSQL" {...field} className="bg-transparent text-white caret-white"/></FormControl><FormDescription>Separate with commas.</FormDescription><FormMessage /></FormItem>
                       )}
                     />
                     <FormField
                       control={aiForm.control}
                       name="evidenceTextOrUrlSummary"
                       render={({ field }) => (
-                        <FormItem><FormLabel>Evidence Summary</FormLabel><FormControl><Textarea placeholder="Summarize your project, or paste content from a URL or document." {...field} rows={4} className="bg-transparent"/></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Evidence Summary</FormLabel><FormControl><Textarea placeholder="Summarize your project, or paste content from a URL or document." {...field} rows={4} className="bg-transparent text-white caret-white"/></FormControl><FormMessage /></FormItem>
                       )}
                     />
                     <Button type="button" onClick={aiForm.handleSubmit(handleGenerate)} disabled={isGenerating}>
@@ -225,7 +225,7 @@ function ProjectForm({
                                   placeholder={field.type === 'url' ? "https://github.com/user/repo" : "File name"} 
                                   {...f} 
                                   type={field.type === 'file' ? 'file' : 'text'}
-                                  className="bg-transparent"
+                                  className="bg-transparent text-white caret-white"
                                   onChange={(e) => {
                                       if (field.type === 'file') {
                                         form.setValue(`evidence.${index}.name`, (e.target as HTMLInputElement).files?.[0].name);
