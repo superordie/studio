@@ -1,6 +1,27 @@
 import type { Resume } from './types';
 
-// This is used to create a new, empty resume document for a new user in Firestore.
+// This is used to create an empty resume for the initial server render to prevent hydration errors.
+export const emptyResumeData: Resume = {
+  basics: {
+    name: '',
+    email: '',
+    headline: '',
+    profileImage: '',
+    location: '',
+    phone: '',
+    website: '',
+  },
+  about: {
+    shortBio: '',
+    longAbout: '',
+  },
+  experience: [],
+  education: [],
+  projects: [],
+};
+
+
+// This is used to create a new, example resume document for a new user.
 export const initialResumeData: Resume = {
   basics: {
     name: 'Alex Doe',

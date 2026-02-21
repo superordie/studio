@@ -6,9 +6,10 @@ import {
   useState,
   type ReactNode,
   useCallback,
+  useEffect,
 } from 'react';
 import type { Resume } from '@/lib/types';
-import { initialResumeData } from '@/lib/initial-data';
+import { initialResumeData, emptyResumeData } from '@/lib/initial-data';
 
 type ResumeContextType = {
   resume: Resume;
@@ -18,15 +19,47 @@ type ResumeContextType = {
 
 const ResumeContext = createContext<ResumeContextType | undefined>(undefined);
 
+const RESUME_STORAGE_KEY = 'resume-data';
+
 export function ResumeProvider({ children }: { children: ReactNode }) {
-  const [resume, setResumeState] = useState<Resume>(initialResumeData);
+  const [resume, setResumeState] = useState<Resume>(emptyResumeData);
+
+  // Load resume from local storage on initial client render
+  useEffect(() => {
+    try {
+      const storedResume = localStorage.getItem(RESUME_STORAGE_KEY);
+      if (storedResume) {
+        setResumeState(JSON.parse(storedResume));
+      } else {
+        // If no data in storage, use the initial placeholder data
+        setResumeState(initialResumeData);
+      }
+    } catch (error) {
+      console.error('Failed to load resume from local storage', error);
+      // Fallback to initial data on error
+      setResumeState(initialResumeData);
+    }
+  }, []);
 
   const updateResume = useCallback((newResumeData: Partial<Resume>) => {
-    setResumeState((prev) => ({ ...prev, ...newResumeData }));
+    setResumeState((prev) => {
+      const updatedResume = { ...prev, ...newResumeData };
+      try {
+        localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(updatedResume));
+      } catch (error) {
+        console.error('Failed to save resume to local storage', error);
+      }
+      return updatedResume;
+    });
   }, []);
 
   const setResume = useCallback((newResumeData: Resume) => {
     setResumeState(newResumeData);
+    try {
+      localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(newResumeData));
+    } catch (error) {
+      console.error('Failed to save resume to local storage', error);
+    }
   }, []);
 
   const value = {
